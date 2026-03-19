@@ -17,7 +17,7 @@ const directors: TeamMember[] = [
   {
     name: "Collins Oguike",
     title: "Director",
-    image: "team-member-1.png",
+    image: "collins-oguike.jpg",
     bio: "Collins Oguike brings extensive experience in oil and gas operations, project management, and business development across West Africa and international markets. With a strong background in drilling services and well construction, Collins has been instrumental in driving CAGL Global's growth and establishing key partnerships with major operators and NOCs. His leadership focuses on operational excellence, safety, and delivering innovative solutions that exceed client expectations.",
   },
   {
