@@ -306,25 +306,16 @@ export default function Home() {
       </section>
 
       {/* DELIVERING EXCELLENCE ACROSS CONTINENTS - Projects */}
-      <section className="relative py-28 bg-gray-950 overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={`${import.meta.env.BASE_URL}images/hero-1.png`}
-            alt=""
-            className="w-full h-full object-cover opacity-15"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-gray-950 via-gray-950/80 to-gray-950" />
-        </div>
-
+      <section className="relative py-28 bg-gray-50 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
             <div>
               <p className="text-accent font-bold text-sm uppercase tracking-[0.2em] mb-3">Our Portfolio</p>
-              <h2 className="text-3xl md:text-5xl font-display font-extrabold text-white leading-tight">
+              <h2 className="text-3xl md:text-5xl font-display font-extrabold text-gray-900 leading-tight">
                 Delivering Excellence<br />Across Continents
               </h2>
             </div>
-            <p className="text-white/50 max-w-md text-sm leading-relaxed md:text-right">
+            <p className="text-gray-500 max-w-md text-sm leading-relaxed md:text-right">
               From pioneering well construction projects to innovative gas monetization solutions — technical excellence and sustainable energy development across the global oil and gas sector.
             </p>
           </div>
@@ -337,7 +328,7 @@ export default function Home() {
                 <Link
                   key={idx}
                   href={href}
-                  className={`relative group overflow-hidden block rounded-lg ${idx >= 3 ? 'sm:col-span-1' : ''}`}
+                  className="relative group overflow-hidden block rounded-xl shadow-md hover:shadow-2xl transition-shadow duration-500"
                   style={{ aspectRatio: '4/3' }}
                 >
                   <img
@@ -345,7 +336,7 @@ export default function Home() {
                     alt={sp.title}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-all duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent group-hover:from-black/80 transition-all duration-500" />
                   <div className="absolute inset-0 flex flex-col justify-end p-6">
                     <span className="text-accent text-xs font-bold uppercase tracking-[0.15em] mb-2">
                       {sp.title}
@@ -354,7 +345,7 @@ export default function Home() {
                       <span className="text-white text-sm font-semibold group-hover:text-accent transition-colors">
                         View Project
                       </span>
-                      <span className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center group-hover:bg-accent group-hover:scale-110 transition-all duration-300">
+                      <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center group-hover:bg-accent group-hover:scale-110 transition-all duration-300">
                         <ChevronRight className="w-4 h-4 text-white" />
                       </span>
                     </div>
@@ -365,7 +356,7 @@ export default function Home() {
           </div>
 
           <div className="text-center mt-14">
-            <Link href="/projects" className="inline-flex items-center bg-transparent border border-white/20 text-white hover:bg-white hover:text-gray-950 px-8 py-3.5 font-bold transition-all duration-300 gap-2 uppercase text-sm tracking-wider rounded-sm backdrop-blur-sm">
+            <Link href="/projects" className="inline-flex items-center bg-primary text-white hover:bg-accent px-8 py-3.5 font-bold transition-all duration-300 gap-2 uppercase text-sm tracking-wider rounded-sm">
               Explore All Projects <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
