@@ -32,3 +32,15 @@ export const projectMediaTable = pgTable("project_media", {
 export const insertProjectMediaSchema = createInsertSchema(projectMediaTable).omit({ id: true, createdAt: true });
 export type InsertProjectMedia = z.infer<typeof insertProjectMediaSchema>;
 export type ProjectMedia = typeof projectMediaTable.$inferSelect;
+
+export const partnersTable = pgTable("partners", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  logo: text("logo"),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertPartnerSchema = createInsertSchema(partnersTable).omit({ id: true, createdAt: true });
+export type InsertPartner = z.infer<typeof insertPartnerSchema>;
+export type Partner = typeof partnersTable.$inferSelect;

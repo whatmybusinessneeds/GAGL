@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BarChart3, Droplets, ShieldCheck, Globe, Factory, Zap, Shield, FileText, ChevronDown, ChevronRight, CheckCircle, Drill, Wrench, Flame, Truck, Settings } from "lucide-react";
 import { PageLayout } from "@/components/layout/PageLayout";
+import { api } from "@/lib/api";
 
 const slides = [
   {
@@ -50,12 +51,19 @@ const projects = [
   { title: "Technical & Management", image: "project-technical.png" },
 ];
 
-const partners = [
+const defaultPartners = [
   "Renaissance", "SLB", "Seplat Energy", "JWOIL", "Aradel", "NNPC",
   "ACE Energy Group", "Neconde", "Weatherford", "Enerflex", "Aeon",
   "Eroton", "Kladex", "BOAZ", "BESTAR", "Stanbic IBTC", "Sterling",
   "WEMA BANK", "GTCO", "USTDA"
 ];
+
+interface PartnerData {
+  id: number;
+  name: string;
+  logo: string | null;
+  sortOrder: number;
+}
 
 const news = [
   { date: "March 15, 2026", title: "CAGL Global Expands Trading Operations to Southeast Asia Hub" },
@@ -65,6 +73,20 @@ const news = [
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [partners, setPartners] = useState<PartnerData[]>([]);
+  const [partnersLoaded, setPartnersLoaded] = useState(false);
+
+  useEffect(() => {
+    api.getPartners()
+      .then((data: PartnerData[]) => {
+        setPartners(data);
+        setPartnersLoaded(true);
+      })
+      .catch(() => {
+        setPartners(defaultPartners.map((name, i) => ({ id: i, name, logo: null, sortOrder: i })));
+        setPartnersLoaded(true);
+      });
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -330,12 +352,15 @@ export default function Home() {
           </p>
 
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-6">
-            {partners.map((partner, idx) => (
+            {partners.map((partner) => (
               <div
-                key={idx}
-                className="bg-secondary/50 border border-border rounded-sm px-4 py-5 flex items-center justify-center hover:shadow-md hover:border-accent/30 transition-all duration-300"
+                key={partner.id}
+                className="bg-secondary/50 border border-border rounded-sm px-4 py-5 flex flex-col items-center justify-center hover:shadow-md hover:border-accent/30 transition-all duration-300 min-h-[80px]"
               >
-                <span className="font-display font-bold text-sm text-primary/70 text-center leading-tight">{partner}</span>
+                {partner.logo ? (
+                  <img src={partner.logo} alt={partner.name} className="max-h-10 max-w-full object-contain mb-1" />
+                ) : null}
+                <span className="font-display font-bold text-sm text-primary/70 text-center leading-tight">{partner.name}</span>
               </div>
             ))}
           </div>

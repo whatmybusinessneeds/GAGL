@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake } from "lucide-react";
 
 interface Project {
   id: number;
@@ -23,12 +23,20 @@ interface MediaItem {
   sortOrder: number;
 }
 
+interface Partner {
+  id: number;
+  name: string;
+  logo: string | null;
+  sortOrder: number;
+}
+
 const ADMIN_PASSWORD = "cagl2026";
 
 export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState<"projects" | "partners">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -44,6 +52,10 @@ export default function AdminDashboard() {
     featured: false,
     sortOrder: 0,
   });
+  const [partners, setPartners] = useState<Partner[]>([]);
+  const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
+  const [showPartnerForm, setShowPartnerForm] = useState(false);
+  const [partnerForm, setPartnerForm] = useState({ name: "", logo: "", sortOrder: 0 });
 
   useEffect(() => {
     const saved = sessionStorage.getItem("admin_auth");
@@ -51,7 +63,10 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    if (authenticated) loadProjects();
+    if (authenticated) {
+      loadProjects();
+      loadPartners();
+    }
   }, [authenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -169,6 +184,61 @@ export default function AdminDashboard() {
       sortOrder: media.length,
     });
     loadMedia(mediaProject);
+  };
+
+  const loadPartners = async () => {
+    const data = await api.getPartners();
+    setPartners(data);
+  };
+
+  const handlePartnerSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingPartner) {
+      await api.updatePartner(editingPartner.id, partnerForm);
+    } else {
+      await api.createPartner(partnerForm);
+    }
+    setShowPartnerForm(false);
+    setEditingPartner(null);
+    setPartnerForm({ name: "", logo: "", sortOrder: 0 });
+    loadPartners();
+  };
+
+  const handlePartnerEdit = (partner: Partner) => {
+    setEditingPartner(partner);
+    setPartnerForm({ name: partner.name, logo: partner.logo || "", sortOrder: partner.sortOrder });
+    setShowPartnerForm(true);
+  };
+
+  const handlePartnerDelete = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this partner?")) return;
+    await api.deletePartner(id);
+    loadPartners();
+  };
+
+  const handlePartnerLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { uploadURL, objectPath } = await api.requestUploadUrl({
+        name: file.name,
+        size: file.size,
+        type: file.type,
+      });
+      await fetch(uploadURL, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type },
+      });
+      const servingUrl = api.getStorageUrl(objectPath);
+      setPartnerForm((prev) => ({ ...prev, logo: servingUrl }));
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Upload failed. Please try again.");
+    }
+    setUploading(false);
+    e.target.value = "";
   };
 
   if (!authenticated) {
@@ -289,6 +359,136 @@ export default function AdminDashboard() {
       </header>
 
       <div className="max-w-6xl mx-auto p-6">
+        <div className="flex gap-4 mb-6 border-b border-gray-200">
+          <button
+            onClick={() => setActiveTab("projects")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors ${activeTab === "projects" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <FolderOpen className="w-5 h-5" /> Projects
+          </button>
+          <button
+            onClick={() => setActiveTab("partners")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors ${activeTab === "partners" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <Handshake className="w-5 h-5" /> Industry Partners
+          </button>
+        </div>
+
+        {activeTab === "partners" && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <Handshake className="w-6 h-6" /> Trusted Industry Leaders
+              </h2>
+              <button
+                onClick={() => {
+                  setEditingPartner(null);
+                  setPartnerForm({ name: "", logo: "", sortOrder: 0 });
+                  setShowPartnerForm(true);
+                }}
+                className="bg-primary text-white px-6 py-3 font-bold text-sm hover:bg-accent transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" /> New Partner
+              </button>
+            </div>
+
+            {showPartnerForm && (
+              <div className="bg-white p-6 shadow-sm mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-primary">{editingPartner ? "Edit Partner" : "New Partner"}</h3>
+                  <button onClick={() => { setShowPartnerForm(false); setEditingPartner(null); }} className="text-muted-foreground hover:text-primary">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <form onSubmit={handlePartnerSave} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Company Name</label>
+                      <input
+                        type="text"
+                        value={partnerForm.name}
+                        onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Sort Order</label>
+                      <input
+                        type="number"
+                        value={partnerForm.sortOrder}
+                        onChange={(e) => setPartnerForm({ ...partnerForm, sortOrder: parseInt(e.target.value) || 0 })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Company Logo</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={partnerForm.logo}
+                        onChange={(e) => setPartnerForm({ ...partnerForm, logo: e.target.value })}
+                        placeholder="URL or upload"
+                        className="flex-1 border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                      <label className="cursor-pointer bg-gray-200 text-gray-700 px-4 py-2 text-sm font-bold hover:bg-gray-300 transition-colors">
+                        Upload
+                        <input type="file" accept="image/*" className="hidden" onChange={handlePartnerLogoUpload} disabled={uploading} />
+                      </label>
+                    </div>
+                    {partnerForm.logo && (
+                      <img src={partnerForm.logo} alt="Logo preview" className="mt-3 h-16 object-contain rounded bg-gray-50 p-2 border" />
+                    )}
+                  </div>
+                  <div className="flex gap-3">
+                    <button type="submit" className="bg-primary text-white px-8 py-3 font-bold hover:bg-accent transition-colors">
+                      {editingPartner ? "Update" : "Add"} Partner
+                    </button>
+                    <button type="button" onClick={() => { setShowPartnerForm(false); setEditingPartner(null); }} className="border border-gray-300 px-6 py-3 text-gray-600 hover:bg-gray-50">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {partners.length === 0 ? (
+              <div className="bg-white p-12 shadow-sm text-center text-muted-foreground">
+                No partners yet. Add your first industry partner above.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {partners.map((partner) => (
+                  <div key={partner.id} className="bg-white shadow-sm p-4 flex items-center gap-4">
+                    {partner.logo ? (
+                      <img src={partner.logo} alt={partner.name} className="w-16 h-12 object-contain rounded bg-gray-50 p-1 border shrink-0" />
+                    ) : (
+                      <div className="w-16 h-12 bg-gray-100 flex items-center justify-center shrink-0 rounded border">
+                        <Handshake className="w-5 h-5 text-gray-400" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-primary">{partner.name}</h3>
+                      <p className="text-xs text-muted-foreground">Order: {partner.sortOrder}</p>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => handlePartnerEdit(partner)} className="p-2 text-gray-600 hover:bg-gray-50 rounded" title="Edit">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                      <button onClick={() => handlePartnerDelete(partner.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "projects" && (
+        <>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
             <FolderOpen className="w-6 h-6" /> Projects
@@ -447,6 +647,8 @@ export default function AdminDashboard() {
               </div>
             ))}
           </div>
+        )}
+        </>
         )}
       </div>
     </div>

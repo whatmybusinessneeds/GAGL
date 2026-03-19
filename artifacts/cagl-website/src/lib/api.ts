@@ -31,4 +31,8 @@ export const api = {
     });
   },
   getStorageUrl: (objectPath: string) => `${API_BASE}/storage${objectPath}`,
+  getPartners: () => fetchApi("/partners"),
+  createPartner: (data: any) => fetchApi("/partners", { method: "POST", body: JSON.stringify(data) }),
+  updatePartner: (id: number, data: any) => fetchApi(`/partners/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deletePartner: (id: number) => fetchApi(`/partners/${id}`, { method: "DELETE" }),
 };
