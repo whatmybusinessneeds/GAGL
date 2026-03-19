@@ -191,7 +191,7 @@ export default function Home() {
                   <item.icon className="w-7 h-7 text-accent" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-display font-bold text-primary mb-2 italic">{item.title}</h3>
+                  <h3 className="text-xl font-display font-bold text-primary mb-2">{item.title}</h3>
                   <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               </div>
