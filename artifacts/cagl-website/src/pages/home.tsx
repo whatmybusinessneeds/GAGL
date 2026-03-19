@@ -43,13 +43,21 @@ const oilfieldServices = [
   { title: "Technical & Management", icon: Settings, desc: "Specialized procurement, technical designs, and project management services backed by industry expertise." },
 ];
 
-const projects = [
+const staticProjects = [
   { title: "Drilling & Well Services", image: "project-drilling.png" },
   { title: "Completion & Production", image: "project-completion.png" },
   { title: "Gas Solutions", image: "project-gas.png" },
   { title: "Logistics & Infrastructure", image: "project-logistics.png" },
   { title: "Technical & Management", image: "project-technical.png" },
 ];
+
+interface ProjectData {
+  id: number;
+  title: string;
+  slug: string;
+  category: string;
+  coverImage: string | null;
+}
 
 const defaultPartners = [
   "Renaissance", "SLB", "Seplat Energy", "JWOIL", "Aradel", "NNPC",
@@ -86,6 +94,7 @@ export default function Home() {
   const [partnersLoaded, setPartnersLoaded] = useState(false);
   const [articles, setArticles] = useState<ArticleData[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
+  const [apiProjects, setApiProjects] = useState<ProjectData[]>([]);
 
   useEffect(() => {
     api.getPartners()
@@ -103,6 +112,9 @@ export default function Home() {
         setArticlesLoaded(true);
       })
       .catch(() => setArticlesLoaded(true));
+    api.getProjects()
+      .then((data: ProjectData[]) => setApiProjects(data))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -307,45 +319,52 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12">
-            {projects.slice(0, 3).map((project, idx) => (
-              <div key={idx} className="relative group overflow-hidden aspect-[4/3]">
-                <img
-                  src={`${import.meta.env.BASE_URL}images/${project.image}`}
-                  alt={project.title}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4">
-                  <span className="text-white text-sm font-medium">{project.title}</span>
-                </div>
-                <div className="absolute bottom-4 left-4">
-                  <Link href="/projects" className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors gap-1">
-                    View Project <ChevronRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            ))}
+            {staticProjects.slice(0, 3).map((sp, idx) => {
+              const match = apiProjects.find(p => p.category === sp.title);
+              const href = match ? `/projects/${match.slug}` : "/projects";
+              return (
+                <Link key={idx} href={href} className="relative group overflow-hidden aspect-[4/3] block">
+                  <img
+                    src={match?.coverImage || `${import.meta.env.BASE_URL}images/${sp.image}`}
+                    alt={sp.title}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute top-4 left-4">
+                    <span className="text-white text-sm font-medium">{sp.title}</span>
+                  </div>
+                  <div className="absolute bottom-4 left-4">
+                    <span className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider group-hover:bg-white transition-colors gap-1">
+                      View Project <ChevronRight className="w-3 h-3" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-            {projects.slice(3).map((project, idx) => (
-              <div key={idx} className="relative group overflow-hidden aspect-[4/3]">
-                <img
-                  src={`${import.meta.env.BASE_URL}images/${project.image}`}
-                  alt={project.title}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4">
-                  <span className="text-white text-sm font-medium">{project.title}</span>
-                </div>
-                <div className="absolute bottom-4 left-4">
-                  <Link href="/projects" className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors gap-1">
-                    View Project <ChevronRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-            {/* Third slot in second row is empty to match the 2-column bottom row from original */}
+            {staticProjects.slice(3).map((sp, idx) => {
+              const match = apiProjects.find(p => p.category === sp.title);
+              const href = match ? `/projects/${match.slug}` : "/projects";
+              return (
+                <Link key={idx} href={href} className="relative group overflow-hidden aspect-[4/3] block">
+                  <img
+                    src={match?.coverImage || `${import.meta.env.BASE_URL}images/${sp.image}`}
+                    alt={sp.title}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute top-4 left-4">
+                    <span className="text-white text-sm font-medium">{sp.title}</span>
+                  </div>
+                  <div className="absolute bottom-4 left-4">
+                    <span className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider group-hover:bg-white transition-colors gap-1">
+                      View Project <ChevronRight className="w-3 h-3" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
             <div className="hidden md:block" />
           </div>
 
