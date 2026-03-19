@@ -12,6 +12,8 @@ import Newsroom from "./pages/newsroom";
 import Investors from "./pages/investors";
 import Careers from "./pages/careers";
 import Contact from "./pages/contact";
+import Team from "./pages/team";
+import AnnualReports from "./pages/annual-reports";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +28,8 @@ function Router() {
       <Route path="/investors" component={Investors} />
       <Route path="/careers" component={Careers} />
       <Route path="/contact" component={Contact} />
+      <Route path="/team" component={Team} />
+      <Route path="/annual-reports" component={AnnualReports} />
       <Route component={NotFound} />
     </Switch>
   );

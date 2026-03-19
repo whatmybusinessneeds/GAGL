@@ -43,8 +43,8 @@ export function Footer() {
             <ul className="space-y-3">
               {[
                 { name: "Company Overview", href: "/about" },
-                { name: "Leadership Team", href: "/about" },
-                { name: "Our History", href: "/about" },
+                { name: "Leadership Team", href: "/team" },
+                { name: "Annual Reports", href: "/annual-reports" },
                 { name: "Corporate Governance", href: "/investors" },
                 { name: "Careers", href: "/careers" }
               ].map((item) => (

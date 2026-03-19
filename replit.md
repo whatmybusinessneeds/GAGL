@@ -91,6 +91,16 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/cagl-website` (`@workspace/cagl-website`)
+
+React + Vite frontend for CAGL Global Company Limited website. ConocoPhillips-style layout with green branding.
+
+- **Pages**: Home (`/`), About (`/about`), Services (`/what-we-do`), Team (`/team`), Newsroom (`/newsroom`), Annual Reports (`/annual-reports`), Investors (`/investors`), Sustainability (`/sustainability`), Careers (`/careers`), Contact (`/contact`)
+- **Design**: Forest green primary (hsl 145, 50%, 28%), Montserrat headings, Inter body
+- **Key files**: `src/pages/`, `src/components/layout/`, `public/images/`
+- **Team page**: Directors section with clickable profile cards and modal bios (Collins Oguike, Courage Enas)
+- **Annual Reports page**: Separate page for financial reports & filings (split from Investors page)
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
