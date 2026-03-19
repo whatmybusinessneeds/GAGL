@@ -104,8 +104,9 @@ React + Vite frontend for CAGL Global Company Limited website. ConocoPhillips-st
 - **Admin Dashboard** (`/admin`): Password-protected (password: `cagl2026`). Manage projects (create/edit/delete), upload images & videos to project galleries via object storage.
 - **Object Storage**: GCS-backed file storage for media uploads. Upload via presigned URLs.
 - **API Proxy**: Vite dev server proxies `/api` to API server on port 8080.
-- **Database**: PostgreSQL with `projects`, `project_media`, and `partners` tables via Drizzle ORM.
+- **Database**: PostgreSQL with `projects`, `project_media`, `partners`, and `articles` tables via Drizzle ORM.
 - **Partners Management**: Admin can add/edit/delete "Trusted Industry Leaders" with company name, logo upload, and sort order. Homepage fetches partners from API with fallback to defaults.
+- **Articles/News**: Admin can create articles manually or import from URL (scrapes title, summary, image, content). Newsroom page (`/newsroom`) lists all articles. Article detail pages (`/newsroom/:slug`) show full content. Homepage "News & Insights" shows latest 3 articles.
 
 ### `scripts` (`@workspace/scripts`)
 

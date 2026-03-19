@@ -35,4 +35,10 @@ export const api = {
   createPartner: (data: any) => fetchApi("/partners", { method: "POST", body: JSON.stringify(data) }),
   updatePartner: (id: number, data: any) => fetchApi(`/partners/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deletePartner: (id: number) => fetchApi(`/partners/${id}`, { method: "DELETE" }),
+  getArticles: () => fetchApi("/articles"),
+  getArticle: (slug: string) => fetchApi(`/articles/${slug}`),
+  createArticle: (data: any) => fetchApi("/articles", { method: "POST", body: JSON.stringify(data) }),
+  updateArticle: (id: number, data: any) => fetchApi(`/articles/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteArticle: (id: number) => fetchApi(`/articles/${id}`, { method: "DELETE" }),
+  scrapeArticle: (url: string) => fetchApi("/articles/scrape", { method: "POST", body: JSON.stringify({ url }) }),
 };

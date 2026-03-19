@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2 } from "lucide-react";
 
 interface Project {
   id: number;
@@ -30,13 +30,26 @@ interface Partner {
   sortOrder: number;
 }
 
+interface ArticleItem {
+  id: number;
+  title: string;
+  slug: string;
+  date: string;
+  type: string;
+  summary: string | null;
+  content: string | null;
+  image: string | null;
+  sourceUrl: string | null;
+  sortOrder: number;
+}
+
 const ADMIN_PASSWORD = "cagl2026";
 
 export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "partners">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "partners" | "articles">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -56,6 +69,14 @@ export default function AdminDashboard() {
   const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
   const [showPartnerForm, setShowPartnerForm] = useState(false);
   const [partnerForm, setPartnerForm] = useState({ name: "", logo: "", sortOrder: 0 });
+  const [articlesList, setArticlesList] = useState<ArticleItem[]>([]);
+  const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(null);
+  const [showArticleForm, setShowArticleForm] = useState(false);
+  const [scrapeUrl, setScrapeUrl] = useState("");
+  const [scraping, setScraping] = useState(false);
+  const [articleForm, setArticleForm] = useState({
+    title: "", slug: "", date: "", type: "Press Release", summary: "", content: "", image: "", sourceUrl: "", sortOrder: 0,
+  });
 
   useEffect(() => {
     const saved = sessionStorage.getItem("admin_auth");
@@ -66,6 +87,7 @@ export default function AdminDashboard() {
     if (authenticated) {
       loadProjects();
       loadPartners();
+      loadArticles();
     }
   }, [authenticated]);
 
@@ -241,6 +263,96 @@ export default function AdminDashboard() {
     e.target.value = "";
   };
 
+  const loadArticles = async () => {
+    const data = await api.getArticles();
+    setArticlesList(data);
+  };
+
+  const handleArticleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingArticle) {
+      await api.updateArticle(editingArticle.id, articleForm);
+    } else {
+      await api.createArticle(articleForm);
+    }
+    setShowArticleForm(false);
+    setEditingArticle(null);
+    setArticleForm({ title: "", slug: "", date: "", type: "Press Release", summary: "", content: "", image: "", sourceUrl: "", sortOrder: 0 });
+    loadArticles();
+  };
+
+  const handleArticleEdit = (article: ArticleItem) => {
+    setEditingArticle(article);
+    setArticleForm({
+      title: article.title,
+      slug: article.slug,
+      date: article.date,
+      type: article.type,
+      summary: article.summary || "",
+      content: article.content || "",
+      image: article.image || "",
+      sourceUrl: article.sourceUrl || "",
+      sortOrder: article.sortOrder,
+    });
+    setShowArticleForm(true);
+  };
+
+  const handleArticleDelete = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this article?")) return;
+    await api.deleteArticle(id);
+    loadArticles();
+  };
+
+  const handleScrapeUrl = async () => {
+    if (!scrapeUrl) return;
+    setScraping(true);
+    try {
+      const data = await api.scrapeArticle(scrapeUrl);
+      setArticleForm({
+        title: data.title || "",
+        slug: "",
+        date: data.date || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "2-digit" }),
+        type: "Press Release",
+        summary: data.summary || "",
+        content: data.content || "",
+        image: data.image || "",
+        sourceUrl: data.sourceUrl || scrapeUrl,
+        sortOrder: 0,
+      });
+      setEditingArticle(null);
+      setShowArticleForm(true);
+      setScrapeUrl("");
+    } catch (err: any) {
+      alert(`Failed to import article: ${err.message}`);
+    }
+    setScraping(false);
+  };
+
+  const handleArticleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { uploadURL, objectPath } = await api.requestUploadUrl({
+        name: file.name,
+        size: file.size,
+        type: file.type,
+      });
+      await fetch(uploadURL, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type },
+      });
+      const servingUrl = api.getStorageUrl(objectPath);
+      setArticleForm((prev) => ({ ...prev, image: servingUrl }));
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Upload failed. Please try again.");
+    }
+    setUploading(false);
+    e.target.value = "";
+  };
+
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
@@ -372,6 +484,12 @@ export default function AdminDashboard() {
           >
             <Handshake className="w-5 h-5" /> Industry Partners
           </button>
+          <button
+            onClick={() => setActiveTab("articles")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors ${activeTab === "articles" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <Newspaper className="w-5 h-5" /> News & Articles
+          </button>
         </div>
 
         {activeTab === "partners" && (
@@ -477,6 +595,209 @@ export default function AdminDashboard() {
                         <Edit className="w-5 h-5" />
                       </button>
                       <button onClick={() => handlePartnerDelete(partner.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "articles" && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <Newspaper className="w-6 h-6" /> News & Articles
+              </h2>
+              <button
+                onClick={() => {
+                  setEditingArticle(null);
+                  setArticleForm({ title: "", slug: "", date: "", type: "Press Release", summary: "", content: "", image: "", sourceUrl: "", sortOrder: 0 });
+                  setShowArticleForm(true);
+                }}
+                className="bg-primary text-white px-6 py-3 font-bold text-sm hover:bg-accent transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" /> New Article
+              </button>
+            </div>
+
+            <div className="bg-white p-6 shadow-sm mb-6">
+              <h3 className="text-lg font-bold text-primary mb-3 flex items-center gap-2">
+                <Globe className="w-5 h-5" /> Import Article from URL
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Paste a link to an article and we'll automatically pull in the title, summary, image, and content.
+              </p>
+              <div className="flex gap-3">
+                <input
+                  type="url"
+                  value={scrapeUrl}
+                  onChange={(e) => setScrapeUrl(e.target.value)}
+                  placeholder="https://example.com/article..."
+                  className="flex-1 border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                  onKeyDown={(e) => e.key === "Enter" && handleScrapeUrl()}
+                />
+                <button
+                  onClick={handleScrapeUrl}
+                  disabled={scraping || !scrapeUrl}
+                  className="bg-accent text-white px-6 py-2 font-bold text-sm hover:bg-primary transition-colors flex items-center gap-2 disabled:opacity-50"
+                >
+                  {scraping ? <><Loader2 className="w-4 h-4 animate-spin" /> Importing...</> : <><Globe className="w-4 h-4" /> Import</>}
+                </button>
+              </div>
+            </div>
+
+            {showArticleForm && (
+              <div className="bg-white p-6 shadow-sm mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-primary">{editingArticle ? "Edit Article" : "New Article"}</h3>
+                  <button onClick={() => { setShowArticleForm(false); setEditingArticle(null); }} className="text-muted-foreground hover:text-primary">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <form onSubmit={handleArticleSave} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Title</label>
+                      <input
+                        type="text"
+                        value={articleForm.title}
+                        onChange={(e) => setArticleForm({ ...articleForm, title: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Slug</label>
+                      <input
+                        type="text"
+                        value={articleForm.slug}
+                        onChange={(e) => setArticleForm({ ...articleForm, slug: e.target.value })}
+                        placeholder="auto-generated from title"
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Date</label>
+                      <input
+                        type="text"
+                        value={articleForm.date}
+                        onChange={(e) => setArticleForm({ ...articleForm, date: e.target.value })}
+                        placeholder="March 15, 2026"
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Type</label>
+                      <select
+                        value={articleForm.type}
+                        onChange={(e) => setArticleForm({ ...articleForm, type: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      >
+                        <option value="Press Release">Press Release</option>
+                        <option value="Financial">Financial</option>
+                        <option value="Partnership">Partnership</option>
+                        <option value="ESG">ESG</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Industry News">Industry News</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Summary</label>
+                    <textarea
+                      value={articleForm.summary}
+                      onChange={(e) => setArticleForm({ ...articleForm, summary: e.target.value })}
+                      rows={2}
+                      className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      placeholder="Brief description shown in listing..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Content (HTML)</label>
+                    <textarea
+                      value={articleForm.content}
+                      onChange={(e) => setArticleForm({ ...articleForm, content: e.target.value })}
+                      rows={10}
+                      className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary font-mono text-sm"
+                      placeholder="Article content in HTML..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Cover Image</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={articleForm.image}
+                        onChange={(e) => setArticleForm({ ...articleForm, image: e.target.value })}
+                        placeholder="URL or upload"
+                        className="flex-1 border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                      <label className="cursor-pointer bg-gray-200 text-gray-700 px-4 py-2 text-sm font-bold hover:bg-gray-300 transition-colors">
+                        Upload
+                        <input type="file" accept="image/*" className="hidden" onChange={handleArticleImageUpload} disabled={uploading} />
+                      </label>
+                    </div>
+                    {articleForm.image && (
+                      <img src={articleForm.image} alt="Cover preview" className="mt-3 h-32 object-cover rounded" />
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Source URL</label>
+                    <input
+                      type="url"
+                      value={articleForm.sourceUrl}
+                      onChange={(e) => setArticleForm({ ...articleForm, sourceUrl: e.target.value })}
+                      placeholder="Original article URL (optional)"
+                      className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div className="flex gap-3">
+                    <button type="submit" className="bg-primary text-white px-8 py-3 font-bold hover:bg-accent transition-colors">
+                      {editingArticle ? "Update" : "Publish"} Article
+                    </button>
+                    <button type="button" onClick={() => { setShowArticleForm(false); setEditingArticle(null); }} className="border border-gray-300 px-6 py-3 text-gray-600 hover:bg-gray-50">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {articlesList.length === 0 ? (
+              <div className="bg-white p-12 shadow-sm text-center text-muted-foreground">
+                No articles yet. Import from a URL or create manually above.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {articlesList.map((article) => (
+                  <div key={article.id} className="bg-white shadow-sm p-4 flex items-center gap-4">
+                    {article.image ? (
+                      <img src={article.image} alt={article.title} className="w-20 h-14 object-cover rounded shrink-0" />
+                    ) : (
+                      <div className="w-20 h-14 bg-gray-200 flex items-center justify-center shrink-0 rounded">
+                        <Newspaper className="w-6 h-6 text-gray-400" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-primary truncate">{article.title}</h3>
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <span>{article.date}</span>
+                        <span className="text-xs bg-secondary px-2 py-0.5 rounded">{article.type}</span>
+                        {article.sourceUrl && <span className="text-xs text-blue-500">imported</span>}
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => handleArticleEdit(article)} className="p-2 text-gray-600 hover:bg-gray-50 rounded" title="Edit">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                      <Link href={`/newsroom/${article.slug}`} className="p-2 text-green-600 hover:bg-green-50 rounded" title="View">
+                        <Eye className="w-5 h-5" />
+                      </Link>
+                      <button onClick={() => handleArticleDelete(article.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>

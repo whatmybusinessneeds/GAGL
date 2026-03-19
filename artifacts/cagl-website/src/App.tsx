@@ -9,6 +9,7 @@ import About from "./pages/about";
 import WhatWeDo from "./pages/what-we-do";
 import Sustainability from "./pages/sustainability";
 import Newsroom from "./pages/newsroom";
+import ArticleDetail from "./pages/article-detail";
 import Investors from "./pages/investors";
 import Careers from "./pages/careers";
 import Contact from "./pages/contact";
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/what-we-do" component={WhatWeDo} />
       <Route path="/sustainability" component={Sustainability} />
       <Route path="/newsroom" component={Newsroom} />
+      <Route path="/newsroom/:slug" component={ArticleDetail} />
       <Route path="/investors" component={Investors} />
       <Route path="/careers" component={Careers} />
       <Route path="/contact" component={Contact} />

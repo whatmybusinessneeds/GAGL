@@ -65,16 +65,27 @@ interface PartnerData {
   sortOrder: number;
 }
 
-const news = [
+const defaultNews = [
   { date: "March 15, 2026", title: "CAGL Global Expands Trading Operations to Southeast Asia Hub" },
   { date: "January 22, 2026", title: "Q4 2025 Trading Report Shows Record Volume Growth Across Assets" },
   { date: "December 05, 2025", title: "CAGL Global Signs Historic MOU with Leading African NOC" },
 ];
 
+interface ArticleData {
+  id: number;
+  title: string;
+  slug: string;
+  date: string;
+  type: string;
+  image: string | null;
+}
+
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [partners, setPartners] = useState<PartnerData[]>([]);
   const [partnersLoaded, setPartnersLoaded] = useState(false);
+  const [articles, setArticles] = useState<ArticleData[]>([]);
+  const [articlesLoaded, setArticlesLoaded] = useState(false);
 
   useEffect(() => {
     api.getPartners()
@@ -86,6 +97,12 @@ export default function Home() {
         setPartners(defaultPartners.map((name, i) => ({ id: i, name, logo: null, sortOrder: i })));
         setPartnersLoaded(true);
       });
+    api.getArticles()
+      .then((data: ArticleData[]) => {
+        setArticles(data.slice(0, 3));
+        setArticlesLoaded(true);
+      })
+      .catch(() => setArticlesLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -423,27 +440,34 @@ export default function Home() {
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {news.map((item, idx) => (
-              <div key={idx} className="group cursor-pointer">
-                <div className="h-48 bg-secondary mb-6 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-primary/5 group-hover:bg-transparent transition-colors z-10" />
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/hero-${idx + 1}.png`}
-                    alt="News"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-4 left-4 bg-white px-3 py-1 z-20">
-                    <span className="text-xs font-bold text-primary uppercase flex items-center">
-                      <FileText className="w-3 h-3 mr-1 text-accent" /> Press Release
-                    </span>
+            {(articles.length > 0 ? articles : (!articlesLoaded ? defaultNews.map((n, i) => ({ id: i, slug: "", title: n.title, date: n.date, type: "Press Release", image: null })) : [])).map((item, idx) => {
+              const inner = (
+                <div className="group cursor-pointer">
+                  <div className="h-48 bg-secondary mb-6 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-primary/5 group-hover:bg-transparent transition-colors z-10" />
+                    <img
+                      src={item.image || `${import.meta.env.BASE_URL}images/hero-${(idx % 3) + 1}.png`}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-4 left-4 bg-white px-3 py-1 z-20">
+                      <span className="text-xs font-bold text-primary uppercase flex items-center">
+                        <FileText className="w-3 h-3 mr-1 text-accent" /> {item.type}
+                      </span>
+                    </div>
                   </div>
+                  <p className="text-accent text-sm font-bold tracking-widest uppercase mb-3">{item.date}</p>
+                  <h3 className="text-xl font-display font-bold text-primary group-hover:text-accent transition-colors line-clamp-2">
+                    {item.title}
+                  </h3>
                 </div>
-                <p className="text-accent text-sm font-bold tracking-widest uppercase mb-3">{item.date}</p>
-                <h3 className="text-xl font-display font-bold text-primary group-hover:text-accent transition-colors line-clamp-2">
-                  {item.title}
-                </h3>
-              </div>
-            ))}
+              );
+              return item.slug ? (
+                <Link key={item.id} href={`/newsroom/${item.slug}`} className="block">{inner}</Link>
+              ) : (
+                <div key={item.id}>{inner}</div>
+              );
+            })}
           </div>
         </div>
       </section>
