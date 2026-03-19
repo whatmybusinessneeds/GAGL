@@ -9,11 +9,6 @@ export function Footer() {
           
           <div className="space-y-6">
             <Link href="/" className="inline-flex items-center gap-3">
-              <img 
-                src={`${import.meta.env.BASE_URL}images/logo.png`} 
-                alt="CAGL Global Logo" 
-                className="w-10 h-10 object-contain brightness-200 invert"
-              />
               <div className="flex flex-col">
                 <span className="font-display font-extrabold text-xl tracking-tight text-white leading-none">
                   CAGL GLOBAL
