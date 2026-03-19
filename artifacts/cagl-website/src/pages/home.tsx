@@ -474,7 +474,7 @@ export default function Home() {
       </section>
 
       {/* CAREERS */}
-      <section className="bg-primary relative overflow-hidden">
+      <section className="bg-gray-900 relative overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           <div className="relative min-h-[400px] lg:min-h-full h-full">
             <img
@@ -487,11 +487,11 @@ export default function Home() {
             <h2 className="text-3xl md:text-5xl font-display font-extrabold text-white mb-6">
               Join Our Global Team
             </h2>
-            <p className="text-white/80 text-lg leading-relaxed mb-10 max-w-lg">
+            <p className="text-white/70 text-lg leading-relaxed mb-10 max-w-lg">
               CAGL Global offers exciting career opportunities for talented professionals who are passionate about energy markets. We foster a culture of excellence, innovation, and integrity.
             </p>
             <div>
-              <Link href="/careers" className="border-2 border-accent text-white hover:bg-accent px-8 py-4 font-bold transition-all inline-flex items-center">
+              <Link href="/careers" className="bg-accent text-white hover:bg-accent/80 px-8 py-4 font-bold transition-all inline-flex items-center">
                 Explore Careers <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
             </div>
