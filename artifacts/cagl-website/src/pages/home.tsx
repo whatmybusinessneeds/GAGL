@@ -306,71 +306,67 @@ export default function Home() {
       </section>
 
       {/* DELIVERING EXCELLENCE ACROSS CONTINENTS - Projects */}
-      <section className="bg-primary py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl md:text-4xl font-display font-extrabold text-white mb-6 flex items-center justify-center">
-              <span className="w-1.5 h-8 bg-accent mr-4 rounded-full"></span>
-              Delivering Excellence Across Continents
-            </h2>
-            <p className="text-white/70 max-w-3xl mx-auto leading-relaxed">
-              From pioneering well construction projects to innovative gas monetization solutions, our portfolio showcases CAGL's commitment to technical excellence and sustainable energy development. Each project reflects our dedication to precision, safety, and exceptional client outcomes across the global oil and gas sector.
+      <section className="relative py-28 bg-gray-950 overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={`${import.meta.env.BASE_URL}images/hero-1.png`}
+            alt=""
+            className="w-full h-full object-cover opacity-15"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-gray-950 via-gray-950/80 to-gray-950" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+            <div>
+              <p className="text-accent font-bold text-sm uppercase tracking-[0.2em] mb-3">Our Portfolio</p>
+              <h2 className="text-3xl md:text-5xl font-display font-extrabold text-white leading-tight">
+                Delivering Excellence<br />Across Continents
+              </h2>
+            </div>
+            <p className="text-white/50 max-w-md text-sm leading-relaxed md:text-right">
+              From pioneering well construction projects to innovative gas monetization solutions — technical excellence and sustainable energy development across the global oil and gas sector.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12">
-            {staticProjects.slice(0, 3).map((sp, idx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {staticProjects.map((sp, idx) => {
               const match = apiProjects.find(p => p.category === sp.title);
               const href = match ? `/projects/${match.slug}` : "/projects";
               return (
-                <Link key={idx} href={href} className="relative group overflow-hidden aspect-[4/3] block">
+                <Link
+                  key={idx}
+                  href={href}
+                  className={`relative group overflow-hidden block rounded-lg ${idx >= 3 ? 'sm:col-span-1' : ''}`}
+                  style={{ aspectRatio: '4/3' }}
+                >
                   <img
                     src={match?.coverImage || `${import.meta.env.BASE_URL}images/${sp.image}`}
                     alt={sp.title}
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="text-white text-sm font-medium">{sp.title}</span>
-                  </div>
-                  <div className="absolute bottom-4 left-4">
-                    <span className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider group-hover:bg-white transition-colors gap-1">
-                      View Project <ChevronRight className="w-3 h-3" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-all duration-500" />
+                  <div className="absolute inset-0 flex flex-col justify-end p-6">
+                    <span className="text-accent text-xs font-bold uppercase tracking-[0.15em] mb-2">
+                      {sp.title}
                     </span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-white text-sm font-semibold group-hover:text-accent transition-colors">
+                        View Project
+                      </span>
+                      <span className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center group-hover:bg-accent group-hover:scale-110 transition-all duration-300">
+                        <ChevronRight className="w-4 h-4 text-white" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               );
             })}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-            {staticProjects.slice(3).map((sp, idx) => {
-              const match = apiProjects.find(p => p.category === sp.title);
-              const href = match ? `/projects/${match.slug}` : "/projects";
-              return (
-                <Link key={idx} href={href} className="relative group overflow-hidden aspect-[4/3] block">
-                  <img
-                    src={match?.coverImage || `${import.meta.env.BASE_URL}images/${sp.image}`}
-                    alt={sp.title}
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="text-white text-sm font-medium">{sp.title}</span>
-                  </div>
-                  <div className="absolute bottom-4 left-4">
-                    <span className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider group-hover:bg-white transition-colors gap-1">
-                      View Project <ChevronRight className="w-3 h-3" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-            <div className="hidden md:block" />
           </div>
 
-          <div className="text-center mt-12">
-            <Link href="/projects" className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-3 font-bold transition-all gap-2 uppercase text-sm tracking-wider">
-              Explore Our Projects <ChevronRight className="w-4 h-4" />
+          <div className="text-center mt-14">
+            <Link href="/projects" className="inline-flex items-center bg-transparent border border-white/20 text-white hover:bg-white hover:text-gray-950 px-8 py-3.5 font-bold transition-all duration-300 gap-2 uppercase text-sm tracking-wider rounded-sm backdrop-blur-sm">
+              Explore All Projects <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
