@@ -58,8 +58,8 @@ const commitments = [
 export default function WhatWeDo() {
   return (
     <PageLayout>
-      <div className="bg-primary py-24 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-15">
+      <div className="bg-gray-900 py-24 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
           <img
             src={`${import.meta.env.BASE_URL}images/hero-1.png`}
             alt=""

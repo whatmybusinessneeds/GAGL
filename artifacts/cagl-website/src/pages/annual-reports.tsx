@@ -12,8 +12,8 @@ const reports = [
 export default function AnnualReports() {
   return (
     <PageLayout>
-      <div className="bg-primary py-24 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-15">
+      <div className="bg-gray-900 py-24 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
           <img src={`${import.meta.env.BASE_URL}images/hero-3.png`} alt="" className="w-full h-full object-cover" />
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

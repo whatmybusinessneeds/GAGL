@@ -4,8 +4,8 @@ import { Link } from "wouter";
 export default function Sustainability() {
   return (
     <PageLayout>
-      <div className="bg-primary py-24 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-30">
+      <div className="bg-gray-900 py-24 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-25">
           <img src={`${import.meta.env.BASE_URL}images/hero-2.png`} alt="Sustainability Background" className="w-full h-full object-cover" />
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

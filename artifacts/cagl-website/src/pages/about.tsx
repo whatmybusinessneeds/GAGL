@@ -4,7 +4,7 @@ import { Link } from "wouter";
 export default function About() {
   return (
     <PageLayout>
-      <div className="bg-primary py-24 relative overflow-hidden">
+      <div className="bg-gray-900 py-24 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <h1 className="text-4xl md:text-6xl font-display font-extrabold text-white mb-4">About Us</h1>
           <div className="flex gap-2 text-sm text-white/70">

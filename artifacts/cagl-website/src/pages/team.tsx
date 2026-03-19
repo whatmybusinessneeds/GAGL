@@ -45,7 +45,7 @@ export default function Team() {
   return (
     <PageLayout>
       <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/60 to-primary/40 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/35 z-10" />
         <img
           src={`${import.meta.env.BASE_URL}images/team-hero.png`}
           alt="CAGL Global Leadership Team"

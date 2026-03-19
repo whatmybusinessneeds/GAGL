@@ -86,8 +86,8 @@ export default function Home() {
             transition={{ duration: 1.2 }}
             className="absolute inset-0"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/50 to-accent/30 z-10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent z-10" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/30 z-10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent z-10" />
             <img
               src={`${import.meta.env.BASE_URL}images/${slides[currentSlide].image}`}
               alt={slides[currentSlide].title}
