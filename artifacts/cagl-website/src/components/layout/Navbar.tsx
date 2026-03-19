@@ -1,17 +1,15 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, Search, Globe } from "lucide-react";
+import { Menu, X, Search, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
-  { name: "About Us", href: "/about" },
-  { name: "What We Do", href: "/what-we-do" },
-  { name: "Sustainability", href: "/sustainability" },
-  { name: "Newsroom", href: "/newsroom" },
-  { name: "Investors", href: "/investors" },
+  { name: "Company Overview", href: "/about" },
+  { name: "Services", href: "/what-we-do" },
+  { name: "Team", href: "/investors" },
+  { name: "Projects", href: "/newsroom" },
   { name: "Careers", href: "/careers" },
-  { name: "Contact", href: "/contact" },
 ];
 
 export function Navbar() {
@@ -32,33 +30,30 @@ export function Navbar() {
       <header
         className={cn(
           "fixed top-0 left-0 w-full z-50 transition-all duration-300 ease-in-out border-b border-transparent",
-          isScrolled ? "bg-white shadow-md border-border py-2" : "bg-white/95 backdrop-blur-sm py-4"
+          isScrolled ? "bg-white shadow-md border-border py-2" : "bg-white/95 backdrop-blur-sm py-3"
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
-            {/* Logo */}
             <Link href="/" className="flex items-center gap-3 group">
               <img 
                 src={`${import.meta.env.BASE_URL}images/logo.png`} 
                 alt="CAGL Global Logo" 
                 className="w-10 h-10 object-contain transition-transform group-hover:scale-105"
                 onError={(e) => {
-                  // Fallback if logo generation fails
                   e.currentTarget.style.display = 'none';
                 }}
               />
               <div className="flex flex-col">
-                <span className="font-display font-extrabold text-xl tracking-tight text-primary leading-none">
+                <span className="font-display font-extrabold text-lg tracking-tight text-primary leading-none">
                   CAGL GLOBAL
                 </span>
-                <span className="text-[0.65rem] font-medium tracking-widest text-accent uppercase">
-                  Energy Markets
+                <span className="text-[0.6rem] font-medium tracking-widest text-accent uppercase">
+                  Company Limited
                 </span>
               </div>
             </Link>
 
-            {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-8">
               {navLinks.map((link) => (
                 <Link
@@ -66,7 +61,7 @@ export function Navbar() {
                   href={link.href}
                   className={cn(
                     "text-sm font-semibold transition-colors duration-200 relative group",
-                    location === link.href ? "text-accent" : "text-primary hover:text-accent"
+                    location === link.href ? "text-accent" : "text-foreground hover:text-accent"
                   )}
                 >
                   {link.name}
@@ -80,17 +75,15 @@ export function Navbar() {
               ))}
             </nav>
 
-            {/* Actions */}
-            <div className="hidden lg:flex items-center gap-4 border-l border-border pl-6">
-              <button className="text-primary hover:text-accent transition-colors">
+            <div className="hidden lg:flex items-center gap-3">
+              <button className="text-foreground hover:text-accent transition-colors p-2">
                 <Search className="w-5 h-5" />
               </button>
-              <button className="text-primary hover:text-accent transition-colors">
-                <Globe className="w-5 h-5" />
-              </button>
+              <Link href="/contact" className="bg-primary hover:bg-accent text-white px-5 py-2.5 font-bold text-sm transition-all flex items-center gap-1">
+                CONTACT US <ChevronRight className="w-4 h-4" />
+              </Link>
             </div>
 
-            {/* Mobile menu button */}
             <button
               className="lg:hidden p-2 text-primary"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -101,7 +94,6 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -124,6 +116,13 @@ export function Navbar() {
                   {link.name}
                 </Link>
               ))}
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="mx-4 mt-4 bg-primary text-white px-6 py-4 font-bold text-center"
+              >
+                CONTACT US
+              </Link>
             </nav>
           </motion.div>
         )}

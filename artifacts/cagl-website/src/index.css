@@ -32,57 +32,56 @@
 }
 
 :root {
-  /* Corporate Colors: Navy and Crimson */
   --background: 0 0% 100%;
-  --foreground: 215 20% 10%;
+  --foreground: 150 10% 10%;
   
-  --primary: 215 80% 18%; /* Deep Navy */
+  --primary: 145 50% 28%;
   --primary-foreground: 0 0% 100%;
   
-  --accent: 0 75% 45%; /* Crimson Red */
+  --accent: 145 55% 38%;
   --accent-foreground: 0 0% 100%;
   
-  --secondary: 215 15% 95%; /* Light grayish blue */
-  --secondary-foreground: 215 80% 18%;
+  --secondary: 140 20% 95%;
+  --secondary-foreground: 145 50% 28%;
   
-  --muted: 215 15% 96%;
-  --muted-foreground: 215 15% 40%;
+  --muted: 140 15% 96%;
+  --muted-foreground: 150 10% 40%;
   
   --card: 0 0% 100%;
-  --card-foreground: 215 20% 10%;
-  --card-border: 215 15% 90%;
+  --card-foreground: 150 10% 10%;
+  --card-border: 140 15% 90%;
   
-  --border: 215 15% 88%;
-  --input: 215 15% 88%;
-  --ring: 215 80% 18%;
+  --border: 140 15% 88%;
+  --input: 140 15% 88%;
+  --ring: 145 50% 28%;
   
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 }
 
 .dark {
-  --background: 215 40% 6%;
+  --background: 150 30% 6%;
   --foreground: 0 0% 100%;
   
-  --primary: 215 80% 60%;
+  --primary: 145 50% 50%;
   --primary-foreground: 0 0% 100%;
   
-  --accent: 0 75% 55%;
+  --accent: 145 55% 45%;
   --accent-foreground: 0 0% 100%;
   
-  --secondary: 215 20% 15%;
+  --secondary: 150 20% 15%;
   --secondary-foreground: 0 0% 100%;
   
-  --muted: 215 20% 15%;
-  --muted-foreground: 215 15% 70%;
+  --muted: 150 20% 15%;
+  --muted-foreground: 150 15% 70%;
   
-  --card: 215 30% 10%;
+  --card: 150 30% 10%;
   --card-foreground: 0 0% 100%;
-  --card-border: 215 20% 18%;
+  --card-border: 150 20% 18%;
   
-  --border: 215 20% 20%;
-  --input: 215 20% 20%;
-  --ring: 215 80% 60%;
+  --border: 150 20% 20%;
+  --input: 150 20% 20%;
+  --ring: 145 50% 50%;
 }
 
 @layer base {

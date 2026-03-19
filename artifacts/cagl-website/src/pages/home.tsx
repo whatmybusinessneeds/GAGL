@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, BarChart3, Droplets, ShieldCheck, Globe, Factory, Zap, Shield, FileText } from "lucide-react";
+import { ArrowRight, BarChart3, Droplets, ShieldCheck, Globe, Factory, Zap, Shield, FileText, ChevronDown, CheckCircle } from "lucide-react";
 import { PageLayout } from "@/components/layout/PageLayout";
 
 const slides = [
   {
     image: "hero-1.png",
-    title: "Powering Global Energy Markets",
-    subtitle: "Strategic trading, robust logistics, and steadfast reliability in a dynamic world."
+    title: "Leading with Innovation\nDriven by Quality",
+    subtitle: "CAGL, Your Trusted Partner in Oilfield Services"
   },
   {
     image: "hero-2.png",
@@ -36,6 +36,11 @@ const capabilities = [
   { title: "Risk Management", icon: Shield, desc: "Sophisticated frameworks to navigate price volatility, counterparty risk, and geopolitical uncertainties." },
   { title: "Market Intelligence", icon: BarChart3, desc: "Proprietary research, analytics, and intelligence empowering clients to make informed decisions." },
   { title: "Structured Finance", icon: Zap, desc: "Innovative financing solutions including pre-payment facilities and credit enhancements for energy transactions." },
+];
+
+const highlights = [
+  { title: "Global Expertise", icon: Globe, desc: "We work closely with clients and partners worldwide, ensuring that every project is a success through a shared commitment to excellence." },
+  { title: "QHSE Excellence", icon: CheckCircle, desc: "Our top priority. We adhere to the highest standards of safety to protect our people, our clients, and the environment." },
 ];
 
 const news = [
@@ -67,8 +72,8 @@ export default function Home() {
             transition={{ duration: 1.2 }}
             className="absolute inset-0"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/60 to-transparent z-10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-transparent to-transparent z-10" />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/50 to-accent/30 z-10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent z-10" />
             <img 
               src={`${import.meta.env.BASE_URL}images/${slides[currentSlide].image}`}
               alt={slides[currentSlide].title}
@@ -85,28 +90,20 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="max-w-3xl"
           >
-            <div className="flex items-center gap-4 mb-4">
-              <span className="w-12 h-1 bg-accent"></span>
-              <span className="text-accent uppercase tracking-widest font-bold text-sm">Market Leaders</span>
-            </div>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-extrabold text-white leading-tight mb-6 text-shadow-lg">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-extrabold text-white leading-tight mb-6 whitespace-pre-line">
               {slides[currentSlide].title}
             </h1>
             <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl font-light">
               {slides[currentSlide].subtitle}
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link href="/what-we-do" className="bg-accent hover:bg-accent/90 text-white px-8 py-4 font-bold transition-all hover:translate-x-1 flex items-center shadow-lg shadow-accent/20">
-                Explore Our Operations <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
-              <Link href="/about" className="bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 text-white px-8 py-4 font-bold transition-all">
-                Company Profile
+              <Link href="/what-we-do" className="bg-white/10 backdrop-blur-md border-2 border-white/30 hover:bg-white hover:text-primary text-white px-8 py-4 font-bold transition-all flex items-center gap-2">
+                EXPLORE <ChevronDown className="w-4 h-4" />
               </Link>
             </div>
           </motion.div>
         </div>
 
-        {/* Slide indicators */}
         <div className="absolute bottom-8 left-0 right-0 z-30 flex justify-center gap-3">
           {slides.map((_, idx) => (
             <button
@@ -118,6 +115,25 @@ export default function Home() {
               aria-label={`Go to slide ${idx + 1}`}
             />
           ))}
+        </div>
+      </section>
+
+      {/* HIGHLIGHTS BAR */}
+      <section className="bg-white py-16 border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            {highlights.map((item, idx) => (
+              <div key={idx} className="flex items-start gap-5">
+                <div className="w-14 h-14 bg-accent/10 rounded-full flex items-center justify-center shrink-0">
+                  <item.icon className="w-7 h-7 text-accent" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-display font-bold text-primary mb-2 italic">{item.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -149,7 +165,7 @@ export default function Home() {
               />
               <div className="absolute -bottom-6 -right-6 bg-primary p-6 z-20 shadow-xl hidden md:block">
                 <p className="text-white font-display font-bold text-xl">Delivering Value</p>
-                <p className="text-accent font-medium mt-1">Across global markets</p>
+                <p className="text-green-300 font-medium mt-1">Across global markets</p>
               </div>
             </div>
             
@@ -162,7 +178,7 @@ export default function Home() {
                 Who We Are
               </h2>
               <p className="text-muted-foreground text-lg leading-relaxed">
-                CAGL Global is a leading international crude oil and refined petroleum products trading company. We specialize in the procurement, trading, and distribution of crude oil and petroleum products across global markets.
+                CAGL Global Company Limited is a leading international crude oil and refined petroleum products trading company. We specialize in the procurement, trading, and distribution of crude oil and petroleum products across global markets.
               </p>
               <p className="text-muted-foreground text-lg leading-relaxed">
                 Our experienced team of trading professionals leverages deep market knowledge and strategic relationships to deliver value to our clients and partners worldwide. We operate with integrity, agility, and a commitment to excellence.
@@ -186,15 +202,15 @@ export default function Home() {
               What We Do
             </h2>
             <p className="text-muted-foreground text-lg">
-              Comprehensive energy solutions covering the entire spectrum of global commodity trading.
+              Comprehensive energy solutions covering the entire spectrum of global commodity trading and oilfield services.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {capabilities.map((cap, idx) => (
               <div key={idx} className="bg-white p-8 group hover:-translate-y-2 transition-all duration-300 shadow-md hover:shadow-xl border-t-4 border-transparent hover:border-accent">
-                <div className="w-14 h-14 bg-secondary flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
-                  <cap.icon className="w-7 h-7 text-primary group-hover:text-accent transition-colors" />
+                <div className="w-14 h-14 bg-accent/10 flex items-center justify-center mb-6 rounded-full group-hover:bg-primary transition-colors duration-300">
+                  <cap.icon className="w-7 h-7 text-accent group-hover:text-white transition-colors" />
                 </div>
                 <h3 className="text-xl font-display font-bold text-primary mb-3">{cap.title}</h3>
                 <p className="text-muted-foreground leading-relaxed">
@@ -208,7 +224,6 @@ export default function Home() {
 
       {/* 5. SUSTAINABILITY */}
       <section className="relative py-32 bg-primary overflow-hidden">
-        {/* Background image placeholder */}
         <div className="absolute inset-0 opacity-20">
           <img src={`${import.meta.env.BASE_URL}images/hero-2.png`} alt="Sustainability" className="w-full h-full object-cover mix-blend-overlay" />
         </div>
@@ -217,7 +232,7 @@ export default function Home() {
           <div className="max-w-2xl">
             <div className="flex items-center gap-4 mb-6">
               <span className="w-12 h-1 bg-accent"></span>
-              <span className="text-accent uppercase tracking-widest font-bold text-sm">ESG Focus</span>
+              <span className="text-green-300 uppercase tracking-widest font-bold text-sm">ESG Focus</span>
             </div>
             <h2 className="text-3xl md:text-5xl font-display font-extrabold text-white mb-6">
               Our Commitment to Sustainability
@@ -228,15 +243,15 @@ export default function Home() {
             
             <div className="grid grid-cols-3 gap-6 mb-10 border-t border-white/20 pt-8">
               <div>
-                <ShieldCheck className="w-8 h-8 text-accent mb-3" />
+                <ShieldCheck className="w-8 h-8 text-green-300 mb-3" />
                 <h4 className="text-white font-bold text-sm uppercase">Ethical Governance</h4>
               </div>
               <div>
-                <Globe className="w-8 h-8 text-accent mb-3" />
+                <Globe className="w-8 h-8 text-green-300 mb-3" />
                 <h4 className="text-white font-bold text-sm uppercase">Carbon Neutral Goals</h4>
               </div>
               <div>
-                <BarChart3 className="w-8 h-8 text-accent mb-3" />
+                <BarChart3 className="w-8 h-8 text-green-300 mb-3" />
                 <h4 className="text-white font-bold text-sm uppercase">Community Investment</h4>
               </div>
             </div>
