@@ -320,16 +320,16 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2 gap-4 auto-rows-[280px]">
             {staticProjects.map((sp, idx) => {
               const match = apiProjects.find(p => p.category === sp.title);
               const href = match ? `/projects/${match.slug}` : "/projects";
+              const isSpanning = idx === 2;
               return (
                 <Link
                   key={idx}
                   href={href}
-                  className="relative group overflow-hidden block rounded-xl shadow-md hover:shadow-2xl transition-shadow duration-500"
-                  style={{ aspectRatio: '4/3' }}
+                  className={`relative group overflow-hidden block rounded-xl shadow-md hover:shadow-2xl transition-shadow duration-500 ${isSpanning ? 'lg:row-span-2' : ''}`}
                 >
                   <img
                     src={match?.coverImage || `${import.meta.env.BASE_URL}images/${sp.image}`}
@@ -337,18 +337,13 @@ export default function Home() {
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent group-hover:from-black/80 transition-all duration-500" />
-                  <div className="absolute inset-0 flex flex-col justify-end p-6">
-                    <span className="text-accent text-xs font-bold uppercase tracking-[0.15em] mb-2">
-                      {sp.title}
+                  <div className="absolute top-5 left-5">
+                    <span className="text-white text-sm font-semibold">{sp.title}</span>
+                  </div>
+                  <div className="absolute bottom-5 left-5">
+                    <span className="inline-flex items-center bg-white/90 backdrop-blur-sm text-primary px-5 py-2.5 text-xs font-bold uppercase tracking-wider group-hover:bg-white transition-colors gap-1.5">
+                      View Project <ChevronRight className="w-3.5 h-3.5" />
                     </span>
-                    <div className="flex items-center justify-between">
-                      <span className="text-white text-sm font-semibold group-hover:text-accent transition-colors">
-                        View Project
-                      </span>
-                      <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center group-hover:bg-accent group-hover:scale-110 transition-all duration-300">
-                        <ChevronRight className="w-4 h-4 text-white" />
-                      </span>
-                    </div>
                   </div>
                 </Link>
               );
