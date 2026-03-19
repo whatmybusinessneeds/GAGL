@@ -1,0 +1,34 @@
+const API_BASE = "/api";
+
+async function fetchApi(path: string, options?: RequestInit) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options?.headers,
+    },
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: "Request failed" }));
+    throw new Error(err.error || "Request failed");
+  }
+  return res.json();
+}
+
+export const api = {
+  getProjects: () => fetchApi("/projects"),
+  getProject: (slug: string) => fetchApi(`/projects/${slug}`),
+  createProject: (data: any) => fetchApi("/projects", { method: "POST", body: JSON.stringify(data) }),
+  updateProject: (id: number, data: any) => fetchApi(`/projects/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteProject: (id: number) => fetchApi(`/projects/${id}`, { method: "DELETE" }),
+  getProjectMedia: (id: number) => fetchApi(`/projects/${id}/media`),
+  addProjectMedia: (id: number, data: any) => fetchApi(`/projects/${id}/media`, { method: "POST", body: JSON.stringify(data) }),
+  deleteMedia: (id: number) => fetchApi(`/media/${id}`, { method: "DELETE" }),
+  requestUploadUrl: async (file: { name: string; size: number; type: string }) => {
+    return fetchApi("/storage/uploads/request-url", {
+      method: "POST",
+      body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
+    });
+  },
+  getStorageUrl: (objectPath: string) => `${API_BASE}/storage${objectPath}`,
+};

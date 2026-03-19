@@ -280,7 +280,7 @@ export default function Home() {
                   <span className="text-white text-sm font-medium">{project.title}</span>
                 </div>
                 <div className="absolute bottom-4 left-4">
-                  <Link href="/what-we-do" className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors gap-1">
+                  <Link href="/projects" className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors gap-1">
                     View Project <ChevronRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -300,7 +300,7 @@ export default function Home() {
                   <span className="text-white text-sm font-medium">{project.title}</span>
                 </div>
                 <div className="absolute bottom-4 left-4">
-                  <Link href="/what-we-do" className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors gap-1">
+                  <Link href="/projects" className="inline-flex items-center bg-white/90 text-primary px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors gap-1">
                     View Project <ChevronRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -311,7 +311,7 @@ export default function Home() {
           </div>
 
           <div className="text-center mt-12">
-            <Link href="/what-we-do" className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-3 font-bold transition-all gap-2 uppercase text-sm tracking-wider">
+            <Link href="/projects" className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-3 font-bold transition-all gap-2 uppercase text-sm tracking-wider">
               Explore Our Projects <ChevronRight className="w-4 h-4" />
             </Link>
           </div>

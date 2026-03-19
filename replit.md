@@ -95,11 +95,16 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 React + Vite frontend for CAGL Global Company Limited website. ConocoPhillips-style layout with green branding.
 
-- **Pages**: Home (`/`), About (`/about`), Services (`/what-we-do`), Team (`/team`), Newsroom (`/newsroom`), Annual Reports (`/annual-reports`), Investors (`/investors`), Sustainability (`/sustainability`), Careers (`/careers`), Contact (`/contact`)
+- **Pages**: Home (`/`), About (`/about`), Services (`/what-we-do`), Team (`/team`), Projects (`/projects`), Project Detail (`/projects/:slug`), Newsroom (`/newsroom`), Annual Reports (`/annual-reports`), Investors (`/investors`), Sustainability (`/sustainability`), Careers (`/careers`), Contact (`/contact`), Admin (`/admin`)
 - **Design**: Forest green primary (hsl 145, 50%, 28%), Montserrat headings, Inter body
-- **Key files**: `src/pages/`, `src/components/layout/`, `public/images/`
+- **Key files**: `src/pages/`, `src/components/layout/`, `public/images/`, `src/lib/api.ts`
 - **Team page**: Directors section with clickable profile cards and modal bios (Collins Oguike, Courage Enas)
 - **Annual Reports page**: Separate page for financial reports & filings (split from Investors page)
+- **Projects**: Database-backed with CRUD via API. Projects listing with category filters. Detail pages with photo/video gallery + lightbox.
+- **Admin Dashboard** (`/admin`): Password-protected (password: `cagl2026`). Manage projects (create/edit/delete), upload images & videos to project galleries via object storage.
+- **Object Storage**: GCS-backed file storage for media uploads. Upload via presigned URLs.
+- **API Proxy**: Vite dev server proxies `/api` to API server on port 8080.
+- **Database**: PostgreSQL with `projects` and `project_media` tables via Drizzle ORM.
 
 ### `scripts` (`@workspace/scripts`)
 

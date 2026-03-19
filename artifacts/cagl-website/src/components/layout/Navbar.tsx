@@ -8,7 +8,7 @@ const navLinks = [
   { name: "Company Overview", href: "/about" },
   { name: "Services", href: "/what-we-do" },
   { name: "Team", href: "/team" },
-  { name: "Projects", href: "/newsroom" },
+  { name: "Projects", href: "/projects" },
   { name: "Careers", href: "/careers" },
 ];
 

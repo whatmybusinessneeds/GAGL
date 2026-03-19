@@ -14,6 +14,9 @@ import Careers from "./pages/careers";
 import Contact from "./pages/contact";
 import Team from "./pages/team";
 import AnnualReports from "./pages/annual-reports";
+import Projects from "./pages/projects";
+import ProjectDetail from "./pages/project-detail";
+import AdminDashboard from "./pages/admin/index";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +33,9 @@ function Router() {
       <Route path="/contact" component={Contact} />
       <Route path="/team" component={Team} />
       <Route path="/annual-reports" component={AnnualReports} />
+      <Route path="/projects" component={Projects} />
+      <Route path="/projects/:slug" component={ProjectDetail} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
