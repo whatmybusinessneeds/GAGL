@@ -4,17 +4,6 @@ import { Truck, Drill, Wrench, Flame, Settings, CheckCircle } from "lucide-react
 
 const services = [
   {
-    title: "Logistics & Support",
-    icon: Truck,
-    items: [
-      "Land/Marine Logistics",
-      "Vessels, Barges, Cranes, Trucks",
-      "Facility/Assets Maintenance",
-      "Site Preparation",
-      "Tank Cleaning/Sludge Removal",
-    ],
-  },
-  {
     title: "Drilling & Well Services",
     icon: Drill,
     items: [
@@ -99,26 +88,67 @@ export default function WhatWeDo() {
           </p>
         </div>
 
-        <h2 className="text-3xl md:text-4xl font-display font-extrabold text-primary mb-12">
+        <h2 className="text-3xl md:text-4xl font-display font-extrabold text-primary mb-12 flex items-center">
+          <span className="w-1 h-8 bg-accent mr-4 rounded-full"></span>
           Our Services
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24">
+        {/* First service - full width with image */}
+        <div className="bg-secondary/60 border border-border rounded-sm mb-8 overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+            <div className="relative min-h-[300px]">
+              <img
+                src={`${import.meta.env.BASE_URL}images/logistics-service.png`}
+                alt="Logistics & Support"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            </div>
+            <div className="p-8 md:p-10 flex flex-col justify-center">
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                  <Truck className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-display font-bold text-primary">
+                  Logistics & Support
+                </h3>
+              </div>
+              <ul className="space-y-3">
+                {[
+                  "Land/Marine Logistics",
+                  "Vessels, Barges, Cranes, Trucks",
+                  "Facility/Assets Maintenance",
+                  "Site Preparation",
+                  "Tank Cleaning/Sludge Removal",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start text-muted-foreground">
+                    <div className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 shrink-0" />
+                    <span className="text-base">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Remaining services - 2 column grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
           {services.map((svc, idx) => (
             <div
               key={idx}
-              className="bg-white p-8 border border-border hover:shadow-xl hover:border-accent transition-all duration-300 group"
+              className="bg-secondary/60 border border-border rounded-sm p-8 md:p-10 hover:shadow-lg hover:border-accent/40 transition-all duration-300"
             >
-              <div className="w-14 h-14 bg-accent/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary transition-colors duration-300">
-                <svc.icon className="w-7 h-7 text-accent group-hover:text-white transition-colors" />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                  <svc.icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-xl font-display font-bold text-primary">
+                  {svc.title}
+                </h3>
               </div>
-              <h3 className="text-xl font-display font-bold text-primary mb-5">
-                {svc.title}
-              </h3>
               <ul className="space-y-3">
                 {svc.items.map((item, i) => (
                   <li key={i} className="flex items-start text-muted-foreground">
-                    <div className="w-1.5 h-1.5 bg-accent rounded-full mt-2 mr-3 shrink-0" />
+                    <div className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -127,7 +157,7 @@ export default function WhatWeDo() {
           ))}
         </div>
 
-        <div className="bg-primary p-10 md:p-16 relative overflow-hidden">
+        <div className="bg-primary p-10 md:p-16 relative overflow-hidden rounded-sm">
           <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="relative z-10 max-w-2xl">
             <h2 className="text-3xl md:text-4xl font-display font-extrabold text-white mb-6">
