@@ -1,0 +1,27 @@
+packages:
+  "framer-motion": "For premium corporate animations, page transitions, and smooth scroll reveals."
+  "clsx": "Utility for constructing className strings conditionally."
+  "tailwind-merge": "Utility to merge tailwind classes safely."
+
+images:
+  - path: "artifacts/cagl-website/public/images/logo.png"
+    description: "Minimalist bold corporate logo mark for an energy company, deep navy blue and crimson red color palette, transparent background, clean geometric lines"
+    aspect_ratio: "1:1"
+  - path: "artifacts/cagl-website/public/images/hero-1.png"
+    description: "Dark industrial oil and gas facility at dusk, dramatic lighting, high quality corporate photography, navy blue tones"
+    aspect_ratio: "16:9"
+  - path: "artifacts/cagl-website/public/images/hero-2.png"
+    description: "Clean energy transition, wind turbines and solar panels at sunrise, optimistic, cinematic lighting, sustainable future"
+    aspect_ratio: "16:9"
+  - path: "artifacts/cagl-website/public/images/hero-3.png"
+    description: "Global shipping port with massive cargo ships, wide angle, professional logistics and trading, high contrast"
+    aspect_ratio: "16:9"
+  - path: "artifacts/cagl-website/public/images/who-we-are.png"
+    description: "Corporate executives in a modern high-rise glass office discussing strategies over a table, professional lighting, serious tone"
+    aspect_ratio: "16:9"
+  - path: "artifacts/cagl-website/public/images/careers.png"
+    description: "Dynamic global trading floor with multiple monitors, financial professionals collaborating, modern corporate office"
+    aspect_ratio: "16:9"
+
+notes:
+  - This is a static corporate site for now; dummy mutation hooks are provided to simulate contact and newsletter subscriptions.
