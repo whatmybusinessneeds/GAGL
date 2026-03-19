@@ -1,0 +1,129 @@
+import { db } from "@workspace/db";
+import { projectsTable, partnersTable, articlesTable } from "@workspace/db/schema";
+import { count } from "drizzle-orm";
+import { logger } from "./lib/logger";
+
+export async function seedDatabase() {
+  try {
+    const [projectCount] = await db.select({ value: count() }).from(projectsTable);
+    const [partnerCount] = await db.select({ value: count() }).from(partnersTable);
+    const [articleCount] = await db.select({ value: count() }).from(articlesTable);
+
+    if (projectCount.value === 0) {
+      logger.info("Seeding projects...");
+      await db.insert(projectsTable).values([
+        {
+          title: "Deep Water Drilling Campaign - Gulf of Guinea",
+          slug: "deep-water-drilling-gulf-guinea",
+          category: "Drilling & Well Services",
+          description: `CAGL Global successfully executed a comprehensive deep water drilling campaign in the Gulf of Guinea, deploying state-of-the-art drilling equipment and experienced crews to deliver multiple wells ahead of schedule.\n\nThe project involved drilling 8 wells across 3 different blocks, with depths ranging from 3,000 to 5,500 meters. Our team utilized advanced drilling optimization techniques, real-time monitoring systems, and predictive analytics to minimize non-productive time and maximize operational efficiency.\n\nKey achievements included a 15% reduction in drilling time compared to industry benchmarks, zero lost-time incidents across the entire campaign, and the successful integration of new rotary steerable system technology.`,
+          featured: true,
+          sortOrder: 1,
+        },
+        {
+          title: "Well Completion Program - Niger Delta",
+          slug: "well-completion-niger-delta",
+          category: "Completion & Production",
+          description: `A multi-well completion project in the Niger Delta region, where CAGL Global provided comprehensive completion services including sand control, perforation, and production enhancement.\n\nThe scope covered 12 wells across multiple fields, incorporating gravel pack completions, intelligent well systems, and subsea completions. Our engineering team designed custom completion strings optimized for each well unique reservoir characteristics.\n\nThe project delivered a 20% improvement in production rates compared to offset wells, with all completions performed safely and within the planned timeline.`,
+          featured: true,
+          sortOrder: 2,
+        },
+        {
+          title: "Gas Monetization Plant - Southern Nigeria",
+          slug: "gas-monetization-southern-nigeria",
+          category: "Gas Solutions",
+          description: `CAGL Global played a key role in the development of a gas monetization facility in Southern Nigeria, providing technical solutions for gas processing, compression, and flare reduction.\n\nThe project involved the design and installation of gas compression units capable of processing 50 MMSCFD, integrated with existing production infrastructure. Our gas solutions team implemented innovative flare reduction technologies that significantly decreased environmental impact.\n\nThis landmark project contributed to a 60% reduction in gas flaring at the facility and established a model for sustainable gas monetization across the region.`,
+          featured: true,
+          sortOrder: 3,
+        },
+        {
+          title: "Marine Logistics Base - Port Harcourt",
+          slug: "marine-logistics-port-harcourt",
+          category: "Logistics & Infrastructure",
+          description: `CAGL Global established and managed a comprehensive marine logistics base in Port Harcourt, supporting offshore operations across the Niger Delta.\n\nThe facility provides end-to-end logistics support including vessel management, material handling, warehousing, and transportation services. Our logistics team coordinates the movement of equipment, personnel, and supplies to multiple offshore installations.\n\nThe base serves as a critical hub for our clients operations, ensuring timely delivery of materials and equipment while maintaining the highest safety and environmental standards.`,
+          featured: false,
+          sortOrder: 4,
+        },
+        {
+          title: "Technical Procurement & Project Management - West Africa",
+          slug: "technical-procurement-west-africa",
+          category: "Technical & Management",
+          description: `CAGL Global provided specialized technical procurement and project management services for multiple clients across West Africa, delivering complex equipment and engineering solutions.\n\nOur technical team managed the procurement of drilling equipment, completion tools, and specialized chemicals from international suppliers, ensuring quality compliance and timely delivery. The project management scope included detailed engineering designs, cost estimation, and project scheduling.\n\nOver the course of the engagement, we successfully managed procurement worth over $50 million, achieving a 98% on-time delivery rate while maintaining strict quality standards.`,
+          featured: false,
+          sortOrder: 5,
+        },
+      ]);
+      logger.info("Projects seeded successfully");
+    }
+
+    if (partnerCount.value === 0) {
+      logger.info("Seeding partners...");
+      const partnerNames = [
+        "Renaissance", "SLB", "Seplat Energy", "JWOIL", "Aradel", "NNPC",
+        "ACE Energy Group", "Neconde", "Weatherford", "Enerflex", "Aeon",
+        "Eroton", "Kladex", "BOAZ", "BESTAR", "Stanbic IBTC", "Sterling",
+        "WEMA BANK", "GTCO", "USTDA",
+      ];
+      await db.insert(partnersTable).values(
+        partnerNames.map((name, i) => ({ name, sortOrder: i }))
+      );
+      logger.info("Partners seeded successfully");
+    }
+
+    if (articleCount.value === 0) {
+      logger.info("Seeding articles...");
+      await db.insert(articlesTable).values([
+        {
+          title: "CAGL Global Expands Trading Operations to Southeast Asia Hub",
+          slug: "cagl-global-expands-trading-operations-to-southeast-asia-hub",
+          date: "March 15, 2026",
+          type: "Press Release",
+          summary: "CAGL Global Company Limited announced the expansion of its crude oil trading operations into Southeast Asia, establishing a new regional hub to serve growing demand in the Asia-Pacific market.",
+          content: `<p>CAGL Global Company Limited announced the expansion of its crude oil trading operations into Southeast Asia, establishing a new regional hub to serve growing demand in the Asia-Pacific market.</p><p>The new trading desk, based in Singapore, will focus on connecting West African crude oil supply with refineries across Southeast Asia, leveraging CAGL Global's established relationships with major national oil companies and international trading partners.</p><p>"This expansion represents a significant milestone in our growth strategy," said Collins Oguike, Managing Director of CAGL Global. "Southeast Asia's rapidly growing energy demand presents tremendous opportunities for our trading and services business."</p><p>The Singapore hub will initially employ 25 professionals and is expected to handle trading volumes of up to 200,000 barrels per day within its first year of operations.</p>`,
+          sortOrder: 1,
+        },
+        {
+          title: "Q4 2025 Trading Report Shows Record Volume Growth Across Assets",
+          slug: "q4-2025-trading-report-record-volume-growth",
+          date: "January 22, 2026",
+          type: "Financial",
+          summary: "CAGL Global reports record trading volumes in Q4 2025, with significant growth across all asset classes including crude oil, refined products, and gas.",
+          content: `<p>CAGL Global reports record trading volumes in Q4 2025, with significant growth across all asset classes including crude oil, refined products, and gas.</p><p>The company's trading desk processed over 15 million barrels during the quarter, representing a 40% increase year-over-year. Revenue from trading activities reached new highs, driven by strategic positioning in key African crude oil markets.</p><p>Key highlights from the quarterly report include expansion into three new crude oil grades, successful launch of refined products trading division, and a 25% increase in gas trading volumes.</p>`,
+          sortOrder: 2,
+        },
+        {
+          title: "CAGL Global Signs Historic MOU with Leading African NOC",
+          slug: "cagl-global-signs-historic-mou-african-noc",
+          date: "December 05, 2025",
+          type: "Partnership",
+          summary: "CAGL Global signs a landmark Memorandum of Understanding with one of Africa's largest national oil companies, securing long-term crude oil supply agreements.",
+          content: `<p>CAGL Global signs a landmark Memorandum of Understanding with one of Africa's largest national oil companies, securing long-term crude oil supply agreements.</p><p>The MOU establishes a framework for crude oil offtake agreements spanning five years, with potential volumes of up to 500,000 barrels per month. The partnership also includes provisions for technical cooperation in upstream operations and joint development of refining capacity.</p><p>This agreement represents one of the largest such deals in CAGL Global's history and significantly strengthens the company's position as a leading crude oil trading company in Africa.</p>`,
+          sortOrder: 3,
+        },
+        {
+          title: "Sustainability Targets Met Two Years Ahead of Schedule",
+          slug: "sustainability-targets-met-ahead-of-schedule",
+          date: "November 10, 2025",
+          type: "ESG",
+          summary: "CAGL Global announces achievement of its 2027 sustainability targets in 2025, including carbon intensity reductions and community investment milestones.",
+          content: `<p>CAGL Global announces achievement of its 2027 sustainability targets in 2025, including carbon intensity reductions and community investment milestones.</p><p>The company has achieved a 30% reduction in carbon intensity across its operations, exceeding its original 2027 target of 25%. Additionally, community investment programs have reached over 50,000 beneficiaries across Nigeria and Ghana.</p><p>New 2030 targets have been established, including a commitment to achieve net-zero Scope 1 and 2 emissions by 2040 and to invest $10 million in renewable energy projects across West Africa.</p>`,
+          sortOrder: 4,
+        },
+        {
+          title: "CAGL Global Launches Advanced Digital Trading Platform",
+          slug: "cagl-global-launches-digital-trading-platform",
+          date: "October 01, 2025",
+          type: "Technology",
+          summary: "CAGL Global unveils its proprietary digital trading platform, integrating AI-powered analytics for real-time market insights and automated trade execution.",
+          content: `<p>CAGL Global unveils its proprietary digital trading platform, integrating AI-powered analytics for real-time market insights and automated trade execution.</p><p>The platform, developed over 18 months with a team of data scientists and trading experts, provides real-time pricing analytics across multiple crude oil benchmarks, automated risk management and compliance monitoring, and predictive market modeling using machine learning algorithms.</p><p>"Our digital platform represents a quantum leap in how we approach commodity trading," said the Head of Technology. "It gives our traders unprecedented visibility into market dynamics and enables faster, more informed decision-making."</p>`,
+          sortOrder: 5,
+        },
+      ]);
+      logger.info("Articles seeded successfully");
+    }
+
+    logger.info("Database seed check complete");
+  } catch (err) {
+    logger.error({ err }, "Error during database seeding");
+  }
+}
