@@ -23,7 +23,7 @@ const directors: TeamMember[] = [
   {
     name: "Courage Enas",
     title: "Director",
-    image: "team-member-2.png",
+    image: "courage-enas.jpg",
     bio: "Courage Enas is a seasoned professional with deep expertise in energy trading, logistics, and technical project delivery. His strategic vision has helped CAGL Global expand its service offerings and geographic footprint across the African continent and beyond. Courage is committed to developing local competency, fostering innovation, and ensuring that CAGL Global maintains the highest standards of quality, health, safety, and environmental compliance in all operations.",
   },
 ];
