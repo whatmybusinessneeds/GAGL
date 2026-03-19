@@ -320,7 +320,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2 gap-4 auto-rows-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" style={{ gridTemplateRows: 'repeat(2, 280px)' }}>
             {staticProjects.map((sp, idx) => {
               const match = apiProjects.find(p => p.category === sp.title);
               const href = match ? `/projects/${match.slug}` : "/projects";
@@ -329,7 +329,7 @@ export default function Home() {
                 <Link
                   key={idx}
                   href={href}
-                  className={`relative group overflow-hidden block rounded-xl shadow-md hover:shadow-2xl transition-shadow duration-500 ${isSpanning ? 'lg:row-span-2' : ''}`}
+                  className={`relative group overflow-hidden block rounded-xl shadow-md hover:shadow-2xl transition-shadow duration-500 min-h-[250px] ${isSpanning ? 'lg:row-span-2' : ''}`}
                 >
                   <img
                     src={match?.coverImage || `${import.meta.env.BASE_URL}images/${sp.image}`}
