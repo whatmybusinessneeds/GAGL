@@ -1,7 +1,51 @@
+import { useState } from "react";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { Link } from "wouter";
+import { Mail, MessageCircle, Phone, Share2, Facebook, X } from "lucide-react";
+
+const PDF_URL = "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c1974c363404310c04718b.pdf";
 
 export default function About() {
+  const [showShare, setShowShare] = useState(false);
+
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+  const shareText = "Check out CAGL Global's Company Overview";
+
+  const shareOptions = [
+    {
+      name: "Email",
+      icon: Mail,
+      color: "bg-blue-600 hover:bg-blue-700",
+      onClick: () => {
+        window.open(`mailto:?subject=${encodeURIComponent(shareText)}&body=${encodeURIComponent(`${shareText}\n\nView the document: ${PDF_URL}`)}`, "_blank");
+      },
+    },
+    {
+      name: "WhatsApp",
+      icon: MessageCircle,
+      color: "bg-green-500 hover:bg-green-600",
+      onClick: () => {
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${PDF_URL}`)}`, "_blank");
+      },
+    },
+    {
+      name: "SMS",
+      icon: Phone,
+      color: "bg-orange-500 hover:bg-orange-600",
+      onClick: () => {
+        window.open(`sms:?body=${encodeURIComponent(`${shareText} ${PDF_URL}`)}`, "_blank");
+      },
+    },
+    {
+      name: "Messenger",
+      icon: Facebook,
+      color: "bg-[#0084FF] hover:bg-[#006FDB]",
+      onClick: () => {
+        window.open(`https://www.facebook.com/dialog/send?link=${encodeURIComponent(PDF_URL)}&app_id=966242223397117&redirect_uri=${encodeURIComponent(pageUrl)}`, "_blank");
+      },
+    },
+  ];
+
   return (
     <PageLayout>
       <div className="bg-gray-900 py-24 relative overflow-hidden">
@@ -48,6 +92,76 @@ export default function About() {
           </div>
         </div>
       </div>
+
+      <section className="bg-gray-50 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <div>
+              <h2 className="text-3xl font-display font-bold text-gray-900">Company Overview</h2>
+              <p className="text-gray-500 mt-2">View and share our company profile document</p>
+            </div>
+            <div className="relative">
+              <button
+                onClick={() => setShowShare(!showShare)}
+                className="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 font-bold text-sm uppercase tracking-wider hover:bg-accent transition-colors rounded-sm"
+              >
+                <Share2 className="w-4 h-4" />
+                Share Document
+              </button>
+
+              {showShare && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowShare(false)} />
+                  <div className="absolute right-0 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 p-4 z-50 w-64">
+                    <p className="text-sm font-semibold text-gray-700 mb-3">Share via</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {shareOptions.map((opt) => (
+                        <button
+                          key={opt.name}
+                          onClick={() => { opt.onClick(); setShowShare(false); }}
+                          className={`${opt.color} text-white rounded-lg px-3 py-2.5 text-xs font-semibold flex items-center gap-2 transition-colors`}
+                        >
+                          <opt.icon className="w-4 h-4" />
+                          {opt.name}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(PDF_URL);
+                        setShowShare(false);
+                      }}
+                      className="w-full mt-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors text-center"
+                    >
+                      Copy Link
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
+            <iframe
+              src={`${PDF_URL}#toolbar=1&navpanes=0`}
+              className="w-full border-0"
+              style={{ height: "80vh", minHeight: "600px" }}
+              title="CAGL Global Company Overview"
+            />
+          </div>
+
+          <div className="mt-4 text-center">
+            <a
+              href={PDF_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:text-accent font-semibold text-sm transition-colors"
+            >
+              Open document in new tab &rarr;
+            </a>
+          </div>
+        </div>
+      </section>
     </PageLayout>
   );
 }
