@@ -143,21 +143,29 @@ export default function About() {
 
           <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
             <iframe
-              src={`${PDF_URL}#toolbar=1&navpanes=0`}
+              src={`https://docs.google.com/gview?url=${encodeURIComponent(PDF_URL)}&embedded=true`}
               className="w-full border-0"
               style={{ height: "80vh", minHeight: "600px" }}
               title="CAGL Global Company Overview"
+              allow="autoplay"
             />
           </div>
 
-          <div className="mt-4 text-center">
+          <div className="mt-4 flex items-center justify-center gap-6">
             <a
               href={PDF_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:text-accent font-semibold text-sm transition-colors"
             >
-              Open document in new tab &rarr;
+              Open in new tab &rarr;
+            </a>
+            <a
+              href={PDF_URL}
+              download
+              className="text-primary hover:text-accent font-semibold text-sm transition-colors"
+            >
+              Download PDF &darr;
             </a>
           </div>
         </div>
