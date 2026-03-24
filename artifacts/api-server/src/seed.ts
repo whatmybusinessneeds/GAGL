@@ -56,8 +56,10 @@ export async function seedDatabase() {
       logger.info("Projects seeded successfully");
     }
 
-    if (partnerCount.value === 0) {
-      logger.info("Seeding partners...");
+    const partnersNeedUpdate = partnerCount.value === 0 || !(await db.select().from(partnersTable)).some(p => p.logo);
+    if (partnersNeedUpdate) {
+      logger.info("Seeding/updating partners with logos...");
+      await db.delete(partnersTable);
       const partnerLogos = [
         { name: "Partner 1", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d6f10177912378bd1.png" },
         { name: "Partner 2", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d6f10177ede378bcc.jpg" },
