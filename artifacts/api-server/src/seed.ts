@@ -58,14 +58,26 @@ export async function seedDatabase() {
 
     if (partnerCount.value === 0) {
       logger.info("Seeding partners...");
-      const partnerNames = [
-        "Renaissance", "SLB", "Seplat Energy", "JWOIL", "Aradel", "NNPC",
-        "ACE Energy Group", "Neconde", "Weatherford", "Enerflex", "Aeon",
-        "Eroton", "Kladex", "BOAZ", "BESTAR", "Stanbic IBTC", "Sterling",
-        "WEMA BANK", "GTCO", "USTDA",
+      const partnerLogos = [
+        { name: "Partner 1", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d6f10177912378bd1.png" },
+        { name: "Partner 2", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d6f10177ede378bcc.jpg" },
+        { name: "Partner 3", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d3b3a5837f20cfd49.jpg" },
+        { name: "Partner 4", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0daae40745edace206.jpg" },
+        { name: "Partner 5", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d3b3a585d810cfd4a.jpg" },
+        { name: "Partner 6", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0daae407ea9face20c.jpg" },
+        { name: "Partner 7", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0dfa8b21bb355c6c33.jpg" },
+        { name: "Partner 8", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0dfa8b2158b35c6c34.jpg" },
+        { name: "Partner 9", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0deb06d826d4e70979.png" },
+        { name: "Partner 10", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0dfa8b210bb75c6c32.jpg" },
+        { name: "Partner 11", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0dfa8b2130145c6c31.png" },
+        { name: "Partner 12", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d3b3a5896e60cfd4b.png" },
+        { name: "Partner 13", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d427f6e4f30544743.png" },
+        { name: "Partner 14", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d427f6eba60544744.jpg" },
+        { name: "Partner 15", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0daae407008cace20b.jpg" },
+        { name: "Partner 16", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0dfa8b21ec895c6c35.png" },
       ];
       await db.insert(partnersTable).values(
-        partnerNames.map((name, i) => ({ name, sortOrder: i }))
+        partnerLogos.map((p, i) => ({ name: p.name, logo: p.logo, sortOrder: i }))
       );
       logger.info("Partners seeded successfully");
     }

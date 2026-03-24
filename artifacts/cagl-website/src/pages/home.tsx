@@ -369,16 +369,17 @@ export default function Home() {
             We collaborate with major operators and service companies across the global oil and gas sector.
           </p>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-6">
+          <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4 md:gap-6">
             {partners.map((partner) => (
               <div
                 key={partner.id}
-                className="bg-secondary/50 border border-border rounded-sm px-4 py-5 flex flex-col items-center justify-center hover:shadow-md hover:border-accent/30 transition-all duration-300 min-h-[80px]"
+                className="bg-white border border-gray-100 rounded-lg p-4 flex items-center justify-center hover:shadow-md hover:border-accent/30 transition-all duration-300 aspect-[3/2]"
               >
                 {partner.logo ? (
-                  <img src={partner.logo} alt={partner.name} className="max-h-10 max-w-full object-contain mb-1" />
-                ) : null}
-                <span className="font-display font-bold text-sm text-primary/70 text-center leading-tight">{partner.name}</span>
+                  <img src={partner.logo} alt={partner.name} className="max-h-12 max-w-full object-contain" />
+                ) : (
+                  <span className="font-display font-bold text-xs text-primary/60 text-center leading-tight">{partner.name}</span>
+                )}
               </div>
             ))}
           </div>
