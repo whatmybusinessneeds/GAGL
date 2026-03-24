@@ -76,6 +76,7 @@ export async function seedDatabase() {
         { name: "Partner 15", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0daae407008cace20b.jpg" },
         { name: "Partner 16", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0dfa8b21ec895c6c35.png" },
         { name: "Partner 17", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d427f6e20a8544742.jpg" },
+        { name: "Partner 18", logo: "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c19f0d3e56b93a00998360.jpg" },
       ];
       await db.insert(partnersTable).values(
         partnerLogos.map((p, i) => ({ name: p.name, logo: p.logo, sortOrder: i }))
