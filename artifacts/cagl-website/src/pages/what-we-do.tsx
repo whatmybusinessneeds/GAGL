@@ -98,7 +98,7 @@ export default function WhatWeDo() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
             <div className="relative min-h-[300px]">
               <img
-                src={`${import.meta.env.BASE_URL}images/logistics-service.png`}
+                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c42d8905117b1694504563.png"
                 alt="Logistics & Support"
                 className="absolute inset-0 w-full h-full object-cover"
               />
