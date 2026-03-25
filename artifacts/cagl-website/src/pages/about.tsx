@@ -155,14 +155,7 @@ export default function About() {
 
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div className="relative">
-              <img
-                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c4301a76c8821a6842b7ad.png"
-                alt="CAGL Team"
-                className="w-full rounded-lg shadow-lg object-cover"
-              />
-            </div>
+          <div className="max-w-2xl mx-auto">
             <div>
               <h2 className="text-3xl font-display font-bold text-primary mb-8">Why Choose CAGL?</h2>
               <ul className="space-y-4">
