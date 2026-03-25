@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { Link } from "wouter";
-import { Mail, MessageCircle, Phone, Share2, Facebook, X } from "lucide-react";
+import { Mail, MessageCircle, Phone, Share2, Facebook, CheckCircle2, Target, Users, Shield, Globe } from "lucide-react";
 
 const PDF_URL = "https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c1974c363404310c04718b.pdf";
 
@@ -93,7 +93,99 @@ export default function About() {
         </div>
       </div>
 
-      <section className="bg-gray-50 py-20">
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl md:text-4xl font-display font-extrabold text-primary text-center mb-16">
+            Our Core Values
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+            <div className="space-y-10">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                  <Target className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-display font-bold text-primary mb-1">Excellence in Execution</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">Getting it right the first time and always, delivering value through precision and expertise.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                  <Users className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-display font-bold text-primary mb-1">Collaborative Innovation</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">Working closely with clients and partners to develop fit-for-purpose solutions.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <img
+                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c4301a76c8821a6842b7ad.png"
+                alt="CAGL Team at Work"
+                className="w-full max-w-sm rounded-lg shadow-lg object-cover"
+              />
+            </div>
+
+            <div className="space-y-10">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                  <Shield className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-display font-bold text-primary mb-1">QHSE Leadership</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">Maintaining the highest standards in quality, health, safety, and environmental performance.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                  <Globe className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-display font-bold text-primary mb-1">Local &amp; Global Expertise</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">Combining international experience with local knowledge for optimal service delivery.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div className="relative">
+              <img
+                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c4301a76c8821a6842b7ad.png"
+                alt="CAGL Team"
+                className="w-full rounded-lg shadow-lg object-cover"
+              />
+            </div>
+            <div>
+              <h2 className="text-3xl font-display font-bold text-primary mb-8">Why Choose CAGL?</h2>
+              <ul className="space-y-4">
+                {[
+                  "Dynamic and energetic professional team",
+                  "Extensive local and international experience",
+                  "Proven track record in the oil and gas industry",
+                  "Cost-efficient service delivery",
+                  "Commitment to developing local competency",
+                  "Strong focus on customer satisfaction",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-accent mt-0.5 shrink-0" />
+                    <span className="text-muted-foreground leading-relaxed">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
             <div>
