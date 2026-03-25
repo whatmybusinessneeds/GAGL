@@ -243,7 +243,7 @@ export default function Home() {
             {/* Bottom-left: Image */}
             <div className="relative min-h-[280px]">
               <img
-                src={`${import.meta.env.BASE_URL}images/value-driven.png`}
+                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c42d8976c882c2d04220a3.png"
                 alt="Value Driven"
                 className="absolute inset-0 w-full h-full object-cover"
               />
