@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase } from "lucide-react";
 
 interface Project {
   id: number;
@@ -43,13 +43,42 @@ interface ArticleItem {
   sortOrder: number;
 }
 
+interface ClientProjectItem {
+  id: number;
+  client: string;
+  title: string;
+  slug: string;
+  date: string;
+  status: string;
+  category: string;
+  description: string | null;
+  coverImage: string | null;
+  sortOrder: number;
+}
+
 const ADMIN_PASSWORD = "cagl2026";
+
+const PROJECT_CATEGORIES = [
+  "Drilling & Well Services",
+  "Completion & Production",
+  "Gas Solutions",
+  "Logistics & Infrastructure",
+  "Technical & Management",
+];
+
+const STATUS_OPTIONS = [
+  "Completed",
+  "Ongoing",
+  "Awarded",
+  "Phase 1 Completed",
+  "Phase 1 & 2 Completed",
+];
 
 export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "partners" | "articles">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -77,6 +106,13 @@ export default function AdminDashboard() {
   const [articleForm, setArticleForm] = useState({
     title: "", slug: "", date: "", type: "Press Release", summary: "", content: "", image: "", sourceUrl: "", sortOrder: 0,
   });
+  const [clientProjectsList, setClientProjectsList] = useState<ClientProjectItem[]>([]);
+  const [editingClientProject, setEditingClientProject] = useState<ClientProjectItem | null>(null);
+  const [showClientProjectForm, setShowClientProjectForm] = useState(false);
+  const [clientProjectForm, setClientProjectForm] = useState({
+    client: "", title: "", slug: "", date: "", status: "Completed", category: "Drilling & Well Services",
+    description: "", coverImage: "", sortOrder: 0,
+  });
 
   useEffect(() => {
     const saved = sessionStorage.getItem("admin_auth");
@@ -88,6 +124,7 @@ export default function AdminDashboard() {
       loadProjects();
       loadPartners();
       loadArticles();
+      loadClientProjects();
     }
   }, [authenticated]);
 
@@ -151,7 +188,7 @@ export default function AdminDashboard() {
     loadProjects();
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "cover" | "media") => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "cover" | "media" | "clientCover") => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
@@ -172,6 +209,8 @@ export default function AdminDashboard() {
 
       if (type === "cover") {
         setForm((prev) => ({ ...prev, coverImage: servingUrl }));
+      } else if (type === "clientCover") {
+        setClientProjectForm((prev) => ({ ...prev, coverImage: servingUrl }));
       } else if (mediaProject) {
         const mediaType = file.type.startsWith("video/") ? "video" : "image";
         await api.addProjectMedia(mediaProject.id, {
@@ -353,6 +392,51 @@ export default function AdminDashboard() {
     e.target.value = "";
   };
 
+  const loadClientProjects = async () => {
+    const data = await api.getClientProjects();
+    setClientProjectsList(data);
+  };
+
+  const handleClientProjectSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = {
+      ...clientProjectForm,
+      description: clientProjectForm.description || null,
+      coverImage: clientProjectForm.coverImage || null,
+    };
+    if (editingClientProject) {
+      await api.updateClientProject(editingClientProject.id, payload);
+    } else {
+      await api.createClientProject(payload);
+    }
+    setShowClientProjectForm(false);
+    setEditingClientProject(null);
+    setClientProjectForm({ client: "", title: "", slug: "", date: "", status: "Completed", category: "Drilling & Well Services", description: "", coverImage: "", sortOrder: 0 });
+    loadClientProjects();
+  };
+
+  const handleClientProjectEdit = (cp: ClientProjectItem) => {
+    setEditingClientProject(cp);
+    setClientProjectForm({
+      client: cp.client,
+      title: cp.title,
+      slug: cp.slug,
+      date: cp.date,
+      status: cp.status,
+      category: cp.category,
+      description: cp.description || "",
+      coverImage: cp.coverImage || "",
+      sortOrder: cp.sortOrder,
+    });
+    setShowClientProjectForm(true);
+  };
+
+  const handleClientProjectDelete = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this client project?")) return;
+    await api.deleteClientProject(id);
+    loadClientProjects();
+  };
+
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
@@ -471,22 +555,28 @@ export default function AdminDashboard() {
       </header>
 
       <div className="max-w-6xl mx-auto p-6">
-        <div className="flex gap-4 mb-6 border-b border-gray-200">
+        <div className="flex gap-4 mb-6 border-b border-gray-200 overflow-x-auto">
           <button
             onClick={() => setActiveTab("projects")}
-            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors ${activeTab === "projects" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "projects" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
           >
-            <FolderOpen className="w-5 h-5" /> Projects
+            <FolderOpen className="w-5 h-5" /> Featured Projects
+          </button>
+          <button
+            onClick={() => setActiveTab("clientProjects")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "clientProjects" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <Briefcase className="w-5 h-5" /> Client Projects
           </button>
           <button
             onClick={() => setActiveTab("partners")}
-            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors ${activeTab === "partners" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "partners" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
           >
             <Handshake className="w-5 h-5" /> Industry Partners
           </button>
           <button
             onClick={() => setActiveTab("articles")}
-            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors ${activeTab === "articles" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "articles" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
           >
             <Newspaper className="w-5 h-5" /> News & Articles
           </button>
@@ -812,7 +902,7 @@ export default function AdminDashboard() {
         <>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
-            <FolderOpen className="w-6 h-6" /> Projects
+            <FolderOpen className="w-6 h-6" /> Featured Projects
           </h2>
           <button
             onClick={() => {
@@ -865,11 +955,7 @@ export default function AdminDashboard() {
                     required
                   >
                     <option value="">Select category</option>
-                    <option value="Drilling & Well Services">Drilling & Well Services</option>
-                    <option value="Completion & Production">Completion & Production</option>
-                    <option value="Gas Solutions">Gas Solutions</option>
-                    <option value="Logistics & Infrastructure">Logistics & Infrastructure</option>
-                    <option value="Technical & Management">Technical & Management</option>
+                    {PROJECT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
@@ -970,6 +1056,200 @@ export default function AdminDashboard() {
           </div>
         )}
         </>
+        )}
+
+        {activeTab === "clientProjects" && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <Briefcase className="w-6 h-6" /> Client Projects
+              </h2>
+              <button
+                onClick={() => {
+                  setEditingClientProject(null);
+                  setClientProjectForm({ client: "", title: "", slug: "", date: "", status: "Completed", category: "Drilling & Well Services", description: "", coverImage: "", sortOrder: 0 });
+                  setShowClientProjectForm(true);
+                }}
+                className="bg-primary text-white px-6 py-3 font-bold text-sm hover:bg-accent transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" /> New Client Project
+              </button>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 p-4 rounded mb-6">
+              <p className="text-sm text-yellow-800">
+                <strong>Tip:</strong> Add a cover image and description to any client project to make it display as a full card with "Read More" on the projects page, just like the featured projects.
+              </p>
+            </div>
+
+            {showClientProjectForm && (
+              <div className="bg-white p-6 shadow-sm mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-primary">{editingClientProject ? "Edit Client Project" : "New Client Project"}</h3>
+                  <button onClick={() => { setShowClientProjectForm(false); setEditingClientProject(null); }} className="text-muted-foreground hover:text-primary">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <form onSubmit={handleClientProjectSave} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Client Name</label>
+                      <input
+                        type="text"
+                        value={clientProjectForm.client}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, client: e.target.value })}
+                        placeholder="e.g., NPDC/OML 34 AMT"
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Project Title</label>
+                      <input
+                        type="text"
+                        value={clientProjectForm.title}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, title: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Slug</label>
+                      <input
+                        type="text"
+                        value={clientProjectForm.slug}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, slug: e.target.value })}
+                        placeholder="auto-generated from client + title"
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Date</label>
+                      <input
+                        type="text"
+                        value={clientProjectForm.date}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, date: e.target.value })}
+                        placeholder="e.g., May 2018"
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Status</label>
+                      <select
+                        value={clientProjectForm.status}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, status: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      >
+                        {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Category</label>
+                      <select
+                        value={clientProjectForm.category}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, category: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      >
+                        {PROJECT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Sort Order</label>
+                      <input
+                        type="number"
+                        value={clientProjectForm.sortOrder}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, sortOrder: parseInt(e.target.value) || 0 })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Description <span className="font-normal text-gray-500">(optional - adds "Read More" card display)</span></label>
+                    <textarea
+                      value={clientProjectForm.description}
+                      onChange={(e) => setClientProjectForm({ ...clientProjectForm, description: e.target.value })}
+                      rows={4}
+                      className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      placeholder="Add a description to display this project as a full card with image..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Cover Image <span className="font-normal text-gray-500">(optional - adds image card display)</span></label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={clientProjectForm.coverImage}
+                        onChange={(e) => setClientProjectForm({ ...clientProjectForm, coverImage: e.target.value })}
+                        placeholder="URL or upload"
+                        className="flex-1 border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                      <label className="cursor-pointer bg-gray-200 text-gray-700 px-4 py-2 text-sm font-bold hover:bg-gray-300 transition-colors">
+                        Upload
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, "clientCover")} disabled={uploading} />
+                      </label>
+                    </div>
+                    {clientProjectForm.coverImage && (
+                      <img src={clientProjectForm.coverImage} alt="Cover preview" className="mt-3 h-32 object-cover rounded" />
+                    )}
+                  </div>
+                  {uploading && <p className="text-sm text-accent font-medium">Uploading...</p>}
+                  <div className="flex gap-3">
+                    <button type="submit" className="bg-primary text-white px-8 py-3 font-bold hover:bg-accent transition-colors">
+                      {editingClientProject ? "Update" : "Create"} Client Project
+                    </button>
+                    <button type="button" onClick={() => { setShowClientProjectForm(false); setEditingClientProject(null); }} className="border border-gray-300 px-6 py-3 text-gray-600 hover:bg-gray-50">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {clientProjectsList.length === 0 ? (
+              <div className="bg-white p-12 shadow-sm text-center text-muted-foreground">
+                No client projects yet. Create your first client project above.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {clientProjectsList.map((cp) => (
+                  <div key={cp.id} className="bg-white shadow-sm p-4 flex items-center gap-4">
+                    {cp.coverImage ? (
+                      <img src={cp.coverImage} alt={cp.title} className="w-20 h-14 object-cover rounded shrink-0" />
+                    ) : (
+                      <div className="w-20 h-14 bg-gray-200 flex items-center justify-center shrink-0 rounded">
+                        <Briefcase className="w-6 h-6 text-gray-400" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-primary truncate">{cp.title}</h3>
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <span className="font-semibold text-gray-700">{cp.client}</span>
+                        <span>{cp.date}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                          cp.status === "Completed" ? "bg-green-100 text-green-700" :
+                          cp.status === "Ongoing" ? "bg-orange-100 text-orange-700" :
+                          "bg-yellow-100 text-yellow-700"
+                        }`}>{cp.status}</span>
+                        <span className="text-xs bg-secondary px-2 py-0.5 rounded">{cp.category}</span>
+                        {cp.coverImage && cp.description && (
+                          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Card View</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => handleClientProjectEdit(cp)} className="p-2 text-gray-600 hover:bg-gray-50 rounded" title="Edit">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                      <button onClick={() => handleClientProjectDelete(cp.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

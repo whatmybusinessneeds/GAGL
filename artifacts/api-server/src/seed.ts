@@ -1,5 +1,5 @@
 import { db } from "@workspace/db";
-import { projectsTable, partnersTable, articlesTable } from "@workspace/db/schema";
+import { projectsTable, partnersTable, articlesTable, clientProjectsTable } from "@workspace/db/schema";
 import { count } from "drizzle-orm";
 import { logger } from "./lib/logger";
 
@@ -8,6 +8,7 @@ export async function seedDatabase() {
     const [projectCount] = await db.select({ value: count() }).from(projectsTable);
     const [partnerCount] = await db.select({ value: count() }).from(partnersTable);
     const [articleCount] = await db.select({ value: count() }).from(articlesTable);
+    const [clientProjectCount] = await db.select({ value: count() }).from(clientProjectsTable);
 
     if (projectCount.value === 0) {
       logger.info("Seeding projects...");
@@ -139,6 +140,71 @@ export async function seedDatabase() {
         },
       ]);
       logger.info("Articles seeded successfully");
+    }
+
+    if (clientProjectCount.value === 0) {
+      logger.info("Seeding client projects...");
+      const clientProjectsData = [
+        { client: "NPDC/OML 34 AMT", title: "Provision of Downhole Tools and Equipment Rentals", date: "May 2018", status: "Completed", category: "Drilling & Well Services" },
+        { client: "NPDC/OML 34 AMT", title: "Provision of Downhole Tools and Equipment Rentals (Phase 2)", date: "May 2018", status: "Completed", category: "Drilling & Well Services" },
+        { client: "NPDC/OML 34 AMT", title: "Provision of Wellbore Cleanup tools", date: "Sept – Nov 2018", status: "Completed", category: "Completion & Production" },
+        { client: "NPDC/OML 34 AMT", title: 'Supply of 7" Whipstock and Installation for Ughe 38', date: "Nov 2019", status: "Completed", category: "Drilling & Well Services" },
+        { client: "NPDC/OML 34 AMT", title: 'Supply of 5" Whipstock and Installation for Ughe 38', date: "Dec 2019", status: "Completed", category: "Drilling & Well Services" },
+        { client: "NPDC/OML 42 AMT", title: "Supply of Complete Marine Spread for Odidi Intervention Campaign (Catering and fuelling inclusive)", date: "February, 2018", status: "Completed", category: "Logistics & Infrastructure" },
+        { client: "NPDC/OML 42 AMT", title: "Supply of Complete Marine Spread for Jones Creek Intervention Campaign (Catering and fuelling inclusive)", date: "March, 2018", status: "Completed", category: "Logistics & Infrastructure" },
+        { client: "NPDC/OML 42 AMT", title: "Saturation Logging Service and Interpretation", date: "November, 2018", status: "Phase 1 Completed", category: "Technical & Management" },
+        { client: "NPDC/OML 42 AMT", title: "Supply of Complete Marine Spread for Odidi Intervention Campaign (2019)", date: "February, 2019", status: "Completed", category: "Logistics & Infrastructure" },
+        { client: "NPDC/OML 42 AMT", title: "Jones Creek Gas Lift Valves Supply and Installation and its Marine Spread", date: "January, 2019", status: "Phase 1 Completed", category: "Completion & Production" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Provision of Drilling Tool Rentals Services – Junk Mills, Cutter, Jars for the Ogbele wells campaign", date: "June 2018", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Deployment and Installation of 7" Liner Hanger systems for Ogbele 11', date: "Oct – Dec., 2018", status: "Completed", category: "Completion & Production" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Deployment and installation of 7" Liner Hanger systems for Ogbele 10', date: "July 2019", status: "Completed", category: "Completion & Production" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Deployment and Installation of 7" Liner Hanger systems for Oma-3', date: "Jan 2019", status: "Completed", category: "Completion & Production" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Supply of 7" Whipstock and Installation for Ogbele 11', date: "April 2019", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Supply of 7" Whipstock and Installation for Ogbele 10', date: "March 2019", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Supply of 7" Whipstock and Installation for Oma 3', date: "November 2018", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Abandonment/Fishing Job for Oma 3", date: "April 2019", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Welding of Pad Eyes & Accessories for Oma 3", date: "October 2018", status: "Completed", category: "Technical & Management" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Provision of Complete 30" Hammer and Piling services', date: "Dec 2018 – Jan 2019", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Provision & Deployment of Wellbore clean-up tools on Ogbele 10", date: "Oct 2018", status: "Completed", category: "Completion & Production" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Provision of Well Test (SWT, DST, TCP) Services for Omerelu 2", date: "August – Oct 2019", status: "Completed", category: "Technical & Management" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Provision of Well Test (SWT, DST/TCP/ITCP) Services for Ogbele 01 ST", date: "March 2020", status: "Completed", category: "Technical & Management" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: 'Deployment and Installation of 7" Liner Hanger systems for Ogbele 01 ST', date: "Feb – March 2020", status: "Completed", category: "Completion & Production" },
+        { client: "Niger Delta Petroleum Resources (NDPR)", title: "Completions Services (onshore Operations)", date: "August 2020", status: "Completed", category: "Completion & Production" },
+        { client: "Eroton/Tectonic", title: "Provision and Installation of Gaslift Retrofit", date: "June 2018", status: "Phase 1 & 2 Completed", category: "Completion & Production" },
+        { client: "Eroton/Tectonic", title: 'Provision of 2 3/8" – 3 ½" Tubing Punchers', date: "August 2018", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Dorman Long/SNEPCo", title: "Methanol Pump refurbishment & Replacement", date: "September, 2018", status: "Completed", category: "Technical & Management" },
+        { client: "Equity Petroleum/SPDC", title: "Provision of Cross-Overs and drilling rental tools", date: "July 2018", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Pillar Oil Limited", title: 'Provision of 13 3/8" casing', date: "Jan 2020", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Pillar Oil Limited", title: 'Provision of 9 5/8" casing', date: "Jan 2020", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Pillar Oil Limited", title: "Provision of Well Test (TCP/DST/SWT) Services for Igbuku 1 well", date: "April 2022", status: "Awarded", category: "Technical & Management" },
+        { client: "Nigdel United Oil Company Ltd", title: 'Provision of 9 5/8", 13 3/8", 20" casing', date: "Jan 2022", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Nigdel United Oil Company Ltd", title: 'Provision of 30", 24" x56 Marine Conductors', date: "Jan 2022", status: "Completed", category: "Logistics & Infrastructure" },
+        { client: "Nigdel United Oil Company Ltd", title: 'Provision of 2 7/8" and 2 3/8" Tubing and Pup Joints', date: "Jan 2022", status: "Completed", category: "Drilling & Well Services" },
+        { client: "Nigdel United Oil Company Ltd", title: "Provision of Wireline, CBL+VDL Services for Olobia well", date: "Jan 2022", status: "Completed", category: "Technical & Management" },
+        { client: "Nigdel United Oil Company Ltd", title: "Provision of Well Test (TCP-DST) Services for Olobia well", date: "Jan 2022", status: "Completed", category: "Technical & Management" },
+        { client: "Nigdel United Oil Company Ltd", title: "Provision of Gravel Pack and Pumping Services for Olobia well", date: "Jan 2022", status: "Completed", category: "Completion & Production" },
+        { client: "Nigdel United Oil Company Ltd", title: "Provision of Upper and Lower Completion Equipment and Services", date: "Jan 2022", status: "Completed", category: "Completion & Production" },
+        { client: "Nigdel United Oil Company Ltd", title: "Provision and Installation of Permanent Downhole Gauge", date: "Jan 2022", status: "Completed", category: "Completion & Production" },
+        { client: "Nigdel United Oil Company Ltd", title: "Provision of Pressure and Fluid Sampling Services", date: "Jan 2022", status: "Completed", category: "Technical & Management" },
+        { client: "Seplat", title: 'Procurement of 6" SCH 160 Coated Line Pipes for 2023 NAG Flowlines Construction', date: "Oct 2022", status: "Completed", category: "Logistics & Infrastructure" },
+        { client: "Dubri/Boaz", title: "OML 96 Gas Development and Monetization Consultancy", date: "Oct 2021", status: "Completed", category: "Gas Solutions" },
+        { client: "SPDC", title: "Provision of Completion Equipment and Services", date: "Feb 2023", status: "Ongoing", category: "Completion & Production" },
+        { client: "SPDC", title: "Provision of Smart Completions Equipment and Services", date: "Feb 2023", status: "Ongoing", category: "Completion & Production" },
+        { client: "SPDC", title: "Provision of Pumping and Simulation Services", date: "Feb 2023", status: "Ongoing", category: "Technical & Management" },
+        { client: "Aradel", title: "Provision of Well Completion Services for Omerelu and Ogbele", date: "Oct 2023", status: "Ongoing", category: "Completion & Production" },
+        { client: "Aradel", title: "Provision of Fishing Equipment and Services", date: "Sept 2023", status: "Ongoing", category: "Drilling & Well Services" },
+        { client: "OML 24", title: "Provision of Downhole Tools", date: "Oct 2018", status: "Ongoing", category: "Drilling & Well Services" },
+        { client: "OML 26", title: "Supply and Installation of Whipstocks", date: "Sept 2019", status: "Ongoing", category: "Drilling & Well Services" },
+        { client: "ACE Energy Group", title: "Well Delivery Consultancy for Ace FLNG Project", date: "Oct 2023", status: "Ongoing", category: "Gas Solutions" },
+      ];
+      await db.insert(clientProjectsTable).values(
+        clientProjectsData.map((p, i) => ({
+          ...p,
+          slug: `${p.client}-${p.title}-${i}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").substring(0, 120),
+          sortOrder: i,
+        }))
+      );
+      logger.info("Client projects seeded successfully");
     }
 
     logger.info("Database seed check complete");

@@ -4,6 +4,7 @@ import storageRouter from "./storage";
 import projectsRouter from "./projects";
 import partnersRouter from "./partners";
 import articlesRouter from "./articles";
+import clientProjectsRouter from "./clientProjects";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(storageRouter);
 router.use(projectsRouter);
 router.use(partnersRouter);
 router.use(articlesRouter);
+router.use(clientProjectsRouter);
 
 export default router;

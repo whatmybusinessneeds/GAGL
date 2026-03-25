@@ -45,6 +45,25 @@ export const insertPartnerSchema = createInsertSchema(partnersTable).omit({ id: 
 export type InsertPartner = z.infer<typeof insertPartnerSchema>;
 export type Partner = typeof partnersTable.$inferSelect;
 
+export const clientProjectsTable = pgTable("client_projects", {
+  id: serial("id").primaryKey(),
+  client: text("client").notNull(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  date: text("date").notNull(),
+  status: text("status").notNull().default("Completed"),
+  category: text("category").notNull().default("Drilling & Well Services"),
+  description: text("description"),
+  coverImage: text("cover_image"),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertClientProjectSchema = createInsertSchema(clientProjectsTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertClientProject = z.infer<typeof insertClientProjectSchema>;
+export type ClientProject = typeof clientProjectsTable.$inferSelect;
+
 export const articlesTable = pgTable("articles", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
