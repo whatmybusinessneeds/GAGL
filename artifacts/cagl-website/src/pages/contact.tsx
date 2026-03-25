@@ -48,10 +48,10 @@ export default function Contact() {
               <div className="space-y-8">
                 <div>
                   <h3 className="font-bold text-primary flex items-center mb-2">
-                    <MapPin className="w-5 h-5 text-accent mr-2" /> Houston (HQ)
+                    <MapPin className="w-5 h-5 text-accent mr-2" /> Port-Harcourt (HQ)
                   </h3>
                   <p className="text-muted-foreground text-sm ml-7">
-                    123 Energy Corridor<br/>Houston, TX 77079<br/>United States
+                    128-132, Old Michelin Compound,<br/>Trans Amadi Industrial Layout,<br/>Port-Harcourt, Nigeria
                   </p>
                 </div>
                 
@@ -78,7 +78,8 @@ export default function Contact() {
             <div className="pt-8 border-t border-border">
               <h2 className="text-xl font-display font-bold text-primary mb-4">Direct Contact</h2>
               <div className="space-y-3 text-sm">
-                <p className="flex items-center text-muted-foreground"><Phone className="w-4 h-4 mr-3 text-accent" /> +1 (800) 555-0199</p>
+                <p className="flex items-center text-muted-foreground"><Phone className="w-4 h-4 mr-3 text-accent" /> +234 906 4670 459</p>
+                <p className="flex items-center text-muted-foreground"><Phone className="w-4 h-4 mr-3 text-accent" /> +234 808 6734 958</p>
                 <p className="flex items-center text-muted-foreground"><Mail className="w-4 h-4 mr-3 text-accent" /> info@caglglobal.com</p>
               </div>
             </div>

@@ -83,14 +83,14 @@ export function Footer() {
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 text-accent mr-3 mt-1 shrink-0" />
                 <span className="text-white/70 text-sm">
-                  123 Energy Corridor<br />
-                  Houston, TX 77079<br />
-                  United States
+                  128-132, Old Michelin Compound,<br />
+                  Trans Amadi Industrial Layout,<br />
+                  Port-Harcourt, Nigeria
                 </span>
               </li>
               <li className="flex items-center">
                 <Phone className="w-5 h-5 text-accent mr-3 shrink-0" />
-                <span className="text-white/70 text-sm">+1 (800) 555-0199</span>
+                <span className="text-white/70 text-sm">+234 906 4670 459<br />+234 808 6734 958</span>
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 text-accent mr-3 shrink-0" />
