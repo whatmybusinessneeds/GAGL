@@ -235,7 +235,7 @@ export default function Home() {
             {/* Top-right: Image */}
             <div className="relative min-h-[280px]">
               <img
-                src={`${import.meta.env.BASE_URL}images/excellence-delivery.png`}
+                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c42d8957fb3b19a101912a.png"
                 alt="Excellence in Delivery"
                 className="absolute inset-0 w-full h-full object-cover"
               />
