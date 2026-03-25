@@ -54,24 +54,6 @@ export default function Contact() {
                     128-132, Old Michelin Compound,<br/>Trans Amadi Industrial Layout,<br/>Port-Harcourt, Nigeria
                   </p>
                 </div>
-                
-                <div>
-                  <h3 className="font-bold text-primary flex items-center mb-2">
-                    <MapPin className="w-5 h-5 text-accent mr-2" /> London
-                  </h3>
-                  <p className="text-muted-foreground text-sm ml-7">
-                    45 Canary Wharf<br/>London, E14 5AB<br/>United Kingdom
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-primary flex items-center mb-2">
-                    <MapPin className="w-5 h-5 text-accent mr-2" /> Dubai
-                  </h3>
-                  <p className="text-muted-foreground text-sm ml-7">
-                    DIFC Tower 2<br/>Dubai<br/>United Arab Emirates
-                  </p>
-                </div>
               </div>
             </div>
 
