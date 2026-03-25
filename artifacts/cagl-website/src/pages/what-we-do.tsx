@@ -157,19 +157,27 @@ export default function WhatWeDo() {
           ))}
         </div>
 
-        <div className="bg-primary p-10 md:p-16 relative overflow-hidden rounded-sm">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="relative z-10 max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-display font-extrabold text-white mb-6">
-              Our Commitment
-            </h2>
-            <p className="text-white/80 text-lg leading-relaxed mb-8">
-              At CAGL Global, we believe in our people and our innovative solutions approach. We are committed to:
-            </p>
+        <h2 className="text-3xl md:text-4xl font-display font-extrabold text-primary mb-4 flex items-center">
+          <span className="w-1 h-8 bg-accent mr-4 rounded-full"></span>
+          Our Commitment
+        </h2>
+        <p className="text-muted-foreground text-lg leading-relaxed mb-10 max-w-2xl">
+          At CAGL Global, we believe in our people and our innovative solutions approach. We are committed to:
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div className="relative min-h-[350px] rounded-sm overflow-hidden">
+            <img
+              src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c4301a76c8821a6842b7ad.png"
+              alt="CAGL Team at Work"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+          <div>
             <ul className="space-y-4">
               {commitments.map((item, idx) => (
-                <li key={idx} className="flex items-center text-white">
-                  <CheckCircle className="w-5 h-5 text-green-300 mr-3 shrink-0" />
+                <li key={idx} className="flex items-start text-foreground">
+                  <div className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 shrink-0" />
                   <span className="text-lg">{item}</span>
                 </li>
               ))}
