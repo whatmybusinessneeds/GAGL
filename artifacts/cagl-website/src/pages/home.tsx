@@ -296,7 +296,7 @@ export default function Home() {
 
             <div className="relative hidden lg:block">
               <img
-                src={`${import.meta.env.BASE_URL}images/oilfield-vertical.png`}
+                src="https://assets.cdn.filesafe.space/XPczhqjRvymg1Dn8mG3W/media/69c42d8957fb3bb60701912b.png"
                 alt="Oilfield Equipment"
                 className="w-full h-auto object-cover rounded-sm shadow-xl"
               />
