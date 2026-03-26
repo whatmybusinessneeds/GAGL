@@ -47,6 +47,9 @@ export const api = {
   updateClientProject: (id: number, data: any) => fetchApi(`/client-projects/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteClientProject: (id: number) => fetchApi(`/client-projects/${id}`, { method: "DELETE" }),
 
+  adminLogin: (password: string) => fetchApi("/admin/login", { method: "POST", body: JSON.stringify({ password }) }),
+  adminChangePassword: (currentPassword: string, newPassword: string) => fetchApi("/admin/change-password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) }),
+
   portalLogin: (data: { email: string; password: string }) => fetchApi("/portal/login", { method: "POST", body: JSON.stringify(data) }),
   portalRegister: (data: { email: string; password: string; name: string; company?: string; role?: string }) => fetchApi("/portal/register", { method: "POST", body: JSON.stringify(data) }),
   getPortalUsers: () => fetchApi("/portal/users"),

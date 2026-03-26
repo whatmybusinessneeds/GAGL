@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings } from "lucide-react";
 
 interface Project {
   id: number;
@@ -80,8 +80,6 @@ interface PortalContentItem {
   createdAt: string;
 }
 
-const ADMIN_PASSWORD = "cagl2026";
-
 const PROJECT_CATEGORIES = [
   "Drilling & Well Services",
   "Completion & Production",
@@ -145,6 +143,11 @@ export default function AdminDashboard() {
     title: "", slug: "", category: "General", description: "", coverImage: "", content: "",
     accessLevel: "all", featured: false, sortOrder: 0,
   });
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ current: "", new: "", confirm: "" });
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
 
   useEffect(() => {
     const saved = sessionStorage.getItem("admin_auth");
@@ -162,14 +165,41 @@ export default function AdminDashboard() {
     }
   }, [authenticated]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
+    setLoginLoading(true);
+    setError("");
+    try {
+      await api.adminLogin(password);
       setAuthenticated(true);
       sessionStorage.setItem("admin_auth", "true");
-      setError("");
-    } else {
-      setError("Invalid password");
+      sessionStorage.setItem("admin_pw", password);
+    } catch (err: any) {
+      setError(err.message || "Invalid password");
+    }
+    setLoginLoading(false);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSuccess("");
+    if (passwordForm.new !== passwordForm.confirm) {
+      setPasswordError("New passwords do not match");
+      return;
+    }
+    if (passwordForm.new.length < 4) {
+      setPasswordError("New password must be at least 4 characters");
+      return;
+    }
+    try {
+      await api.adminChangePassword(passwordForm.current, passwordForm.new);
+      setPasswordSuccess("Password changed successfully!");
+      sessionStorage.setItem("admin_pw", passwordForm.new);
+      setPasswordForm({ current: "", new: "", confirm: "" });
+      setTimeout(() => { setShowPasswordChange(false); setPasswordSuccess(""); }, 2000);
+    } catch (err: any) {
+      setPasswordError(err.message || "Failed to change password");
     }
   };
 
@@ -557,8 +587,8 @@ export default function AdminDashboard() {
               className="w-full border border-gray-300 px-4 py-3 mb-4 focus:outline-none focus:border-primary"
             />
             {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
-            <button type="submit" className="w-full bg-primary text-white py-3 font-bold hover:bg-accent transition-colors">
-              Login
+            <button type="submit" disabled={loginLoading} className="w-full bg-primary text-white py-3 font-bold hover:bg-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+              {loginLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Logging in...</> : "Login"}
             </button>
           </form>
         </div>
@@ -645,6 +675,9 @@ export default function AdminDashboard() {
           <h1 className="text-xl font-display font-bold">CAGL Admin Dashboard</h1>
         </div>
         <div className="flex items-center gap-4">
+          <button onClick={() => { setShowPasswordChange(true); setPasswordError(""); setPasswordSuccess(""); setPasswordForm({ current: "", new: "", confirm: "" }); }} className="text-white/80 hover:text-white text-sm flex items-center gap-1">
+            <KeyRound className="w-4 h-4" /> Change Password
+          </button>
           <Link href="/" className="text-white/80 hover:text-white text-sm flex items-center gap-1">
             <Eye className="w-4 h-4" /> View Site
           </Link>
@@ -653,6 +686,63 @@ export default function AdminDashboard() {
           </button>
         </div>
       </header>
+
+      {showPasswordChange && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-display font-bold text-primary flex items-center gap-2">
+                <KeyRound className="w-5 h-5" /> Change Admin Password
+              </h2>
+              <button onClick={() => setShowPasswordChange(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Current Password</label>
+                <input
+                  type="password"
+                  value={passwordForm.current}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, current: e.target.value })}
+                  className="w-full border border-gray-300 px-4 py-3 focus:outline-none focus:border-primary rounded"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1">New Password</label>
+                <input
+                  type="password"
+                  value={passwordForm.new}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, new: e.target.value })}
+                  className="w-full border border-gray-300 px-4 py-3 focus:outline-none focus:border-primary rounded"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Confirm New Password</label>
+                <input
+                  type="password"
+                  value={passwordForm.confirm}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, confirm: e.target.value })}
+                  className="w-full border border-gray-300 px-4 py-3 focus:outline-none focus:border-primary rounded"
+                  required
+                />
+              </div>
+              {passwordError && <p className="text-red-500 text-sm">{passwordError}</p>}
+              {passwordSuccess && <p className="text-green-600 text-sm font-semibold">{passwordSuccess}</p>}
+              <div className="flex gap-3">
+                <button type="submit" className="bg-primary text-white px-6 py-3 font-bold hover:bg-accent transition-colors rounded">
+                  Update Password
+                </button>
+                <button type="button" onClick={() => setShowPasswordChange(false)} className="border border-gray-300 px-6 py-3 text-gray-600 hover:bg-gray-50 rounded">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <div className="max-w-6xl mx-auto p-6">
         <div className="flex gap-4 mb-6 border-b border-gray-200 overflow-x-auto">
