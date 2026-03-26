@@ -64,6 +64,40 @@ export const insertClientProjectSchema = createInsertSchema(clientProjectsTable)
 export type InsertClientProject = z.infer<typeof insertClientProjectSchema>;
 export type ClientProject = typeof clientProjectsTable.$inferSelect;
 
+export const portalUsersTable = pgTable("portal_users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  name: text("name").notNull(),
+  company: text("company"),
+  role: text("role").notNull().default("investor"),
+  approved: boolean("approved").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertPortalUserSchema = createInsertSchema(portalUsersTable).omit({ id: true, createdAt: true });
+export type InsertPortalUser = z.infer<typeof insertPortalUserSchema>;
+export type PortalUser = typeof portalUsersTable.$inferSelect;
+
+export const portalContentTable = pgTable("portal_content", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  category: text("category").notNull().default("General"),
+  description: text("description").notNull(),
+  coverImage: text("cover_image"),
+  content: text("content"),
+  accessLevel: text("access_level").notNull().default("all"),
+  featured: boolean("featured").default(false),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertPortalContentSchema = createInsertSchema(portalContentTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertPortalContent = z.infer<typeof insertPortalContentSchema>;
+export type PortalContent = typeof portalContentTable.$inferSelect;
+
 export const articlesTable = pgTable("articles", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),

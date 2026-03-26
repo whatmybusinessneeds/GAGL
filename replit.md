@@ -102,10 +102,11 @@ React + Vite frontend for CAGL Global Company Limited website. ConocoPhillips-st
 - **Annual Reports page**: Separate page for financial reports & filings (split from Investors page)
 - **Projects**: Database-backed with CRUD via API. Projects listing with category filters that apply to both featured projects and client projects. Detail pages with photo/video gallery + lightbox.
 - **Client Projects**: Separate `client_projects` table for client-based project portfolio. Each has client name, title, date, status, category. When an image and description are added (via admin), they display as full cards with "Read More" alongside featured projects. Otherwise they show in grouped lists under "Project Portfolio by Client".
-- **Admin Dashboard** (`/admin`): Password-protected (password: `cagl2026`). 4 tabs: Featured Projects, Client Projects, Industry Partners, News & Articles. Manage projects (create/edit/delete), upload images & videos to project galleries via object storage.
+- **Stakeholder Portal** (`/portal/login`, `/portal`): Members-only VIP portal for investors, vendors, and VIP clients. Dark premium design with login/registration. Users register and must be approved by admin before accessing content. Portal dashboard shows content filtered by user role and category, with featured briefings and stats. Content is managed via admin dashboard.
+- **Admin Dashboard** (`/admin`): Password-protected (password: `cagl2026`). 6 tabs: Featured Projects, Client Projects, Industry Partners, News & Articles, Portal Content, Portal Users. Manage projects (create/edit/delete), upload images & videos to project galleries via object storage. Portal Content tab manages private content with access level controls. Portal Users tab shows pending/approved users with approve/revoke toggle.
 - **Object Storage**: GCS-backed file storage for media uploads. Upload via presigned URLs.
 - **API Proxy**: Vite dev server proxies `/api` to API server on port 8080.
-- **Database**: PostgreSQL with `projects`, `project_media`, `partners`, `articles`, and `client_projects` tables via Drizzle ORM.
+- **Database**: PostgreSQL with `projects`, `project_media`, `partners`, `articles`, `client_projects`, `portal_users`, and `portal_content` tables via Drizzle ORM.
 - **Partners Management**: Admin can add/edit/delete "Trusted Industry Leaders" with company name, logo upload, and sort order. Homepage fetches partners from API with fallback to defaults.
 - **Articles/News**: Admin can create articles manually or import from URL (scrapes title, summary, image, content). Newsroom page (`/newsroom`) lists all articles. Article detail pages (`/newsroom/:slug`) show full content. Homepage "News & Insights" shows latest 3 articles.
 

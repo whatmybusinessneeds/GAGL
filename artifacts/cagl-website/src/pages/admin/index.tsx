@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown } from "lucide-react";
 
 interface Project {
   id: number;
@@ -56,6 +56,30 @@ interface ClientProjectItem {
   sortOrder: number;
 }
 
+interface PortalUserItem {
+  id: number;
+  email: string;
+  name: string;
+  company: string | null;
+  role: string;
+  approved: boolean;
+  createdAt: string;
+}
+
+interface PortalContentItem {
+  id: number;
+  title: string;
+  slug: string;
+  category: string;
+  description: string;
+  coverImage: string | null;
+  content: string | null;
+  accessLevel: string;
+  featured: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
 const ADMIN_PASSWORD = "cagl2026";
 
 const PROJECT_CATEGORIES = [
@@ -78,7 +102,7 @@ export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -113,6 +137,14 @@ export default function AdminDashboard() {
     client: "", title: "", slug: "", date: "", status: "Completed", category: "Drilling & Well Services",
     description: "", coverImage: "", sortOrder: 0,
   });
+  const [portalUsers, setPortalUsers] = useState<PortalUserItem[]>([]);
+  const [portalContentList, setPortalContentList] = useState<PortalContentItem[]>([]);
+  const [editingPortalContent, setEditingPortalContent] = useState<PortalContentItem | null>(null);
+  const [showPortalContentForm, setShowPortalContentForm] = useState(false);
+  const [portalContentForm, setPortalContentForm] = useState({
+    title: "", slug: "", category: "General", description: "", coverImage: "", content: "",
+    accessLevel: "all", featured: false, sortOrder: 0,
+  });
 
   useEffect(() => {
     const saved = sessionStorage.getItem("admin_auth");
@@ -125,6 +157,8 @@ export default function AdminDashboard() {
       loadPartners();
       loadArticles();
       loadClientProjects();
+      loadPortalUsers();
+      loadPortalContent();
     }
   }, [authenticated]);
 
@@ -437,6 +471,72 @@ export default function AdminDashboard() {
     loadClientProjects();
   };
 
+  const loadPortalUsers = async () => {
+    try { const data = await api.getPortalUsers(); setPortalUsers(data); } catch {}
+  };
+
+  const loadPortalContent = async () => {
+    try { const data = await api.getPortalContent(); setPortalContentList(data); } catch {}
+  };
+
+  const handleApproveUser = async (user: PortalUserItem) => {
+    await api.updatePortalUser(user.id, { approved: !user.approved, role: user.role });
+    loadPortalUsers();
+  };
+
+  const handleDeletePortalUser = async (id: number) => {
+    if (!confirm("Delete this portal user?")) return;
+    await api.deletePortalUser(id);
+    loadPortalUsers();
+  };
+
+  const handlePortalContentSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = { ...portalContentForm, coverImage: portalContentForm.coverImage || null, content: portalContentForm.content || null };
+    if (editingPortalContent) {
+      await api.updatePortalContent(editingPortalContent.id, payload);
+    } else {
+      await api.createPortalContent(payload);
+    }
+    setShowPortalContentForm(false);
+    setEditingPortalContent(null);
+    setPortalContentForm({ title: "", slug: "", category: "General", description: "", coverImage: "", content: "", accessLevel: "all", featured: false, sortOrder: 0 });
+    loadPortalContent();
+  };
+
+  const handlePortalContentEdit = (item: PortalContentItem) => {
+    setEditingPortalContent(item);
+    setPortalContentForm({
+      title: item.title, slug: item.slug, category: item.category, description: item.description,
+      coverImage: item.coverImage || "", content: item.content || "", accessLevel: item.accessLevel,
+      featured: item.featured, sortOrder: item.sortOrder,
+    });
+    setShowPortalContentForm(true);
+  };
+
+  const handlePortalContentDelete = async (id: number) => {
+    if (!confirm("Delete this portal content?")) return;
+    await api.deletePortalContent(id);
+    loadPortalContent();
+  };
+
+  const handlePortalContentImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { uploadURL, objectPath } = await api.requestUploadUrl({ name: file.name, size: file.size, type: file.type });
+      await fetch(uploadURL, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
+      const servingUrl = api.getStorageUrl(objectPath);
+      setPortalContentForm((prev) => ({ ...prev, coverImage: servingUrl }));
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Upload failed.");
+    }
+    setUploading(false);
+    e.target.value = "";
+  };
+
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
@@ -579,6 +679,21 @@ export default function AdminDashboard() {
             className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "articles" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
           >
             <Newspaper className="w-5 h-5" /> News & Articles
+          </button>
+          <button
+            onClick={() => setActiveTab("portalContent")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "portalContent" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <Shield className="w-5 h-5" /> Portal Content
+          </button>
+          <button
+            onClick={() => setActiveTab("portalUsers")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "portalUsers" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <Users className="w-5 h-5" /> Portal Users
+            {portalUsers.filter(u => !u.approved).length > 0 && (
+              <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{portalUsers.filter(u => !u.approved).length}</span>
+            )}
           </button>
         </div>
 
@@ -1242,6 +1357,269 @@ export default function AdminDashboard() {
                         <Edit className="w-5 h-5" />
                       </button>
                       <button onClick={() => handleClientProjectDelete(cp.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "portalContent" && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <Shield className="w-6 h-6" /> Portal Content
+              </h2>
+              <button
+                onClick={() => {
+                  setEditingPortalContent(null);
+                  setPortalContentForm({ title: "", slug: "", category: "General", description: "", coverImage: "", content: "", accessLevel: "all", featured: false, sortOrder: 0 });
+                  setShowPortalContentForm(true);
+                }}
+                className="bg-primary text-white px-6 py-3 font-bold text-sm hover:bg-accent transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" /> New Content
+              </button>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 p-4 rounded mb-6">
+              <p className="text-sm text-blue-800">
+                <strong>Portal Content</strong> is only visible to approved portal users. Set the <strong>Access Level</strong> to control which user type (Investor, Vendor, VIP, or All) can view each item.
+              </p>
+            </div>
+
+            {showPortalContentForm && (
+              <div className="bg-white p-6 shadow-sm mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-primary">{editingPortalContent ? "Edit Content" : "New Portal Content"}</h3>
+                  <button onClick={() => { setShowPortalContentForm(false); setEditingPortalContent(null); }} className="text-muted-foreground hover:text-primary">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <form onSubmit={handlePortalContentSave} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Title</label>
+                      <input
+                        type="text"
+                        value={portalContentForm.title}
+                        onChange={(e) => setPortalContentForm({ ...portalContentForm, title: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Slug</label>
+                      <input
+                        type="text"
+                        value={portalContentForm.slug}
+                        onChange={(e) => setPortalContentForm({ ...portalContentForm, slug: e.target.value })}
+                        placeholder="auto-generated from title"
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Category</label>
+                      <select
+                        value={portalContentForm.category}
+                        onChange={(e) => setPortalContentForm({ ...portalContentForm, category: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      >
+                        <option value="General">General</option>
+                        <option value="Financial Reports">Financial Reports</option>
+                        <option value="Project Updates">Project Updates</option>
+                        <option value="Technical Reports">Technical Reports</option>
+                        <option value="Procurement">Procurement</option>
+                        <option value="Strategic Insights">Strategic Insights</option>
+                        <option value="Quarterly Reviews">Quarterly Reviews</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Access Level</label>
+                      <select
+                        value={portalContentForm.accessLevel}
+                        onChange={(e) => setPortalContentForm({ ...portalContentForm, accessLevel: e.target.value })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      >
+                        <option value="all">All Portal Users</option>
+                        <option value="investor">Investors Only</option>
+                        <option value="vendor">Vendors Only</option>
+                        <option value="vip">VIP Clients Only</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Sort Order</label>
+                      <input
+                        type="number"
+                        value={portalContentForm.sortOrder}
+                        onChange={(e) => setPortalContentForm({ ...portalContentForm, sortOrder: parseInt(e.target.value) || 0 })}
+                        className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Description</label>
+                    <textarea
+                      value={portalContentForm.description}
+                      onChange={(e) => setPortalContentForm({ ...portalContentForm, description: e.target.value })}
+                      rows={3}
+                      className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Full Content <span className="font-normal text-gray-500">(optional - shown on detail view)</span></label>
+                    <textarea
+                      value={portalContentForm.content}
+                      onChange={(e) => setPortalContentForm({ ...portalContentForm, content: e.target.value })}
+                      rows={6}
+                      className="w-full border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      placeholder="Detailed content that portal users will see when they click..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Cover Image</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={portalContentForm.coverImage}
+                        onChange={(e) => setPortalContentForm({ ...portalContentForm, coverImage: e.target.value })}
+                        placeholder="URL or upload"
+                        className="flex-1 border border-gray-300 px-4 py-2 focus:outline-none focus:border-primary"
+                      />
+                      <label className="cursor-pointer bg-gray-200 text-gray-700 px-4 py-2 text-sm font-bold hover:bg-gray-300 transition-colors">
+                        Upload
+                        <input type="file" accept="image/*" className="hidden" onChange={handlePortalContentImageUpload} disabled={uploading} />
+                      </label>
+                    </div>
+                    {portalContentForm.coverImage && (
+                      <img src={portalContentForm.coverImage} alt="Cover preview" className="mt-3 h-32 object-cover rounded" />
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="portalFeatured"
+                      checked={portalContentForm.featured}
+                      onChange={(e) => setPortalContentForm({ ...portalContentForm, featured: e.target.checked })}
+                    />
+                    <label htmlFor="portalFeatured" className="text-sm font-bold text-gray-700">Featured (highlighted in dashboard)</label>
+                  </div>
+                  {uploading && <p className="text-sm text-accent font-medium">Uploading...</p>}
+                  <div className="flex gap-3">
+                    <button type="submit" className="bg-primary text-white px-8 py-3 font-bold hover:bg-accent transition-colors">
+                      {editingPortalContent ? "Update" : "Create"} Content
+                    </button>
+                    <button type="button" onClick={() => { setShowPortalContentForm(false); setEditingPortalContent(null); }} className="border border-gray-300 px-6 py-3 text-gray-600 hover:bg-gray-50">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {portalContentList.length === 0 ? (
+              <div className="bg-white p-12 shadow-sm text-center text-muted-foreground">
+                No portal content yet. Create your first item above.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {portalContentList.map((item) => (
+                  <div key={item.id} className="bg-white shadow-sm p-4 flex items-center gap-4">
+                    {item.coverImage ? (
+                      <img src={item.coverImage} alt={item.title} className="w-20 h-14 object-cover rounded shrink-0" />
+                    ) : (
+                      <div className="w-20 h-14 bg-gray-200 flex items-center justify-center shrink-0 rounded">
+                        <Shield className="w-6 h-6 text-gray-400" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-primary truncate">{item.title}</h3>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
+                        <span className="text-xs bg-secondary px-2 py-0.5 rounded">{item.category}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                          item.accessLevel === "all" ? "bg-green-100 text-green-700" :
+                          item.accessLevel === "investor" ? "bg-blue-100 text-blue-700" :
+                          item.accessLevel === "vendor" ? "bg-purple-100 text-purple-700" :
+                          "bg-amber-100 text-amber-700"
+                        }`}>
+                          {item.accessLevel === "all" ? "All Users" : item.accessLevel === "investor" ? "Investors" : item.accessLevel === "vendor" ? "Vendors" : "VIP"}
+                        </span>
+                        {item.featured && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-semibold">Featured</span>}
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => handlePortalContentEdit(item)} className="p-2 text-gray-600 hover:bg-gray-50 rounded" title="Edit">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                      <button onClick={() => handlePortalContentDelete(item.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "portalUsers" && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <Users className="w-6 h-6" /> Portal Users
+              </h2>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 p-4 rounded mb-6">
+              <p className="text-sm text-yellow-800">
+                <strong>Approval Required:</strong> New users who register for the portal must be approved here before they can access content. Toggle the approval status to grant or revoke access.
+              </p>
+            </div>
+
+            {portalUsers.length === 0 ? (
+              <div className="bg-white p-12 shadow-sm text-center text-muted-foreground">
+                No portal users yet. Users will appear here when they register at the portal login page.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {portalUsers.map((user) => (
+                  <div key={user.id} className="bg-white shadow-sm p-4 flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${user.approved ? "bg-green-100" : "bg-red-100"}`}>
+                      {user.role === "vip" ? <Crown className="w-6 h-6 text-amber-600" /> : <Users className="w-6 h-6 text-gray-500" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-primary">{user.name}</h3>
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
+                        <span>{user.email}</span>
+                        {user.company && <span className="font-semibold text-gray-700">{user.company}</span>}
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                          user.role === "investor" ? "bg-blue-100 text-blue-700" :
+                          user.role === "vendor" ? "bg-purple-100 text-purple-700" :
+                          "bg-amber-100 text-amber-700"
+                        }`}>
+                          {user.role === "investor" ? "Investor" : user.role === "vendor" ? "Vendor" : "VIP Client"}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          Joined {new Date(user.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0 items-center">
+                      <button
+                        onClick={() => handleApproveUser(user)}
+                        className={`flex items-center gap-1 px-4 py-2 rounded text-sm font-bold transition-colors ${
+                          user.approved
+                            ? "bg-green-100 text-green-700 hover:bg-green-200"
+                            : "bg-red-100 text-red-700 hover:bg-red-200"
+                        }`}
+                      >
+                        {user.approved ? <><CheckCircle className="w-4 h-4" /> Approved</> : <><XCircle className="w-4 h-4" /> Pending</>}
+                      </button>
+                      <button onClick={() => handleDeletePortalUser(user.id)} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete user">
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>

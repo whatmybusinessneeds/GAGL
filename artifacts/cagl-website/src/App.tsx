@@ -18,6 +18,8 @@ import AnnualReports from "./pages/annual-reports";
 import Projects from "./pages/projects";
 import ProjectDetail from "./pages/project-detail";
 import AdminDashboard from "./pages/admin/index";
+import PortalLogin from "./pages/portal-login";
+import Portal from "./pages/portal";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +39,8 @@ function Router() {
       <Route path="/annual-reports" component={AnnualReports} />
       <Route path="/projects" component={Projects} />
       <Route path="/projects/:slug" component={ProjectDetail} />
+      <Route path="/portal/login" component={PortalLogin} />
+      <Route path="/portal" component={Portal} />
       <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>

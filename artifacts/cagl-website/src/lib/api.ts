@@ -46,4 +46,15 @@ export const api = {
   createClientProject: (data: any) => fetchApi("/client-projects", { method: "POST", body: JSON.stringify(data) }),
   updateClientProject: (id: number, data: any) => fetchApi(`/client-projects/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteClientProject: (id: number) => fetchApi(`/client-projects/${id}`, { method: "DELETE" }),
+
+  portalLogin: (data: { email: string; password: string }) => fetchApi("/portal/login", { method: "POST", body: JSON.stringify(data) }),
+  portalRegister: (data: { email: string; password: string; name: string; company?: string; role?: string }) => fetchApi("/portal/register", { method: "POST", body: JSON.stringify(data) }),
+  getPortalUsers: () => fetchApi("/portal/users"),
+  updatePortalUser: (id: number, data: any) => fetchApi(`/portal/users/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deletePortalUser: (id: number) => fetchApi(`/portal/users/${id}`, { method: "DELETE" }),
+  getPortalContent: () => fetchApi("/portal/content"),
+  getPortalContentBySlug: (slug: string) => fetchApi(`/portal/content/${slug}`),
+  createPortalContent: (data: any) => fetchApi("/portal/content", { method: "POST", body: JSON.stringify(data) }),
+  updatePortalContent: (id: number, data: any) => fetchApi(`/portal/content/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deletePortalContent: (id: number) => fetchApi(`/portal/content/${id}`, { method: "DELETE" }),
 };

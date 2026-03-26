@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, Search, ChevronRight } from "lucide-react";
+import { Menu, X, Search, ChevronRight, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -76,9 +76,10 @@ export function Navbar() {
             </nav>
 
             <div className="hidden lg:flex items-center gap-3">
-              <button className="text-foreground hover:text-accent transition-colors p-2">
-                <Search className="w-5 h-5" />
-              </button>
+              <Link href="/portal/login" className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-primary transition-colors px-3 py-2">
+                <Lock className="w-3.5 h-3.5" />
+                PORTAL
+              </Link>
               <Link href="/contact" className="bg-primary hover:bg-accent text-white px-5 py-2.5 font-bold text-sm transition-all flex items-center gap-1">
                 CONTACT US <ChevronRight className="w-4 h-4" />
               </Link>
@@ -116,6 +117,13 @@ export function Navbar() {
                   {link.name}
                 </Link>
               ))}
+              <Link
+                href="/portal/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-4 text-lg font-bold border-b border-border/50 text-primary flex items-center gap-2"
+              >
+                <Lock className="w-4 h-4" /> Stakeholder Portal
+              </Link>
               <Link
                 href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
