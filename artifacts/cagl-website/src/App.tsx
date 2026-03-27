@@ -20,6 +20,9 @@ import ProjectDetail from "./pages/project-detail";
 import AdminDashboard from "./pages/admin/index";
 import PortalLogin from "./pages/portal-login";
 import Portal from "./pages/portal";
+import Privacy from "./pages/privacy";
+import Terms from "./pages/terms";
+import SitemapPage from "./pages/sitemap";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +44,9 @@ function Router() {
       <Route path="/projects/:slug" component={ProjectDetail} />
       <Route path="/portal/login" component={PortalLogin} />
       <Route path="/portal" component={Portal} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
+      <Route path="/sitemap" component={SitemapPage} />
       <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
