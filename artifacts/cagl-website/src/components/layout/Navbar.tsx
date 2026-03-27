@@ -39,16 +39,16 @@ export function Navbar() {
               <img 
                 src={`${import.meta.env.BASE_URL}images/logo.png`} 
                 alt="CAGL Global Logo" 
-                className="w-10 h-10 object-contain transition-transform group-hover:scale-105"
+                className="w-14 h-14 object-contain transition-transform group-hover:scale-105"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
                 }}
               />
               <div className="flex flex-col">
-                <span className="font-display font-extrabold text-lg tracking-tight text-primary leading-none">
+                <span className="font-display font-extrabold text-xl tracking-tight text-primary leading-none">
                   CAGL GLOBAL
                 </span>
-                <span className="text-[0.6rem] font-medium tracking-widest text-accent uppercase">
+                <span className="text-[0.65rem] font-medium tracking-widest text-accent uppercase">
                   Company Limited
                 </span>
               </div>
@@ -60,7 +60,7 @@ export function Navbar() {
                   key={link.name}
                   href={link.href}
                   className={cn(
-                    "text-sm font-semibold transition-colors duration-200 relative group",
+                    "text-[15px] font-semibold transition-colors duration-200 relative group",
                     location === link.href ? "text-accent" : "text-foreground hover:text-accent"
                   )}
                 >
@@ -76,11 +76,11 @@ export function Navbar() {
             </nav>
 
             <div className="hidden lg:flex items-center gap-3">
-              <Link href="/portal/login" className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-primary transition-colors px-3 py-2">
-                <Lock className="w-3.5 h-3.5" />
+              <Link href="/portal/login" className="flex items-center gap-1.5 text-[15px] font-semibold text-gray-600 hover:text-primary transition-colors px-3 py-2">
+                <Lock className="w-4 h-4" />
                 PORTAL
               </Link>
-              <Link href="/contact" className="bg-primary hover:bg-accent text-white px-5 py-2.5 font-bold text-sm transition-all flex items-center gap-1">
+              <Link href="/contact" className="bg-primary hover:bg-accent text-white px-5 py-2.5 font-bold text-[15px] transition-all flex items-center gap-1">
                 CONTACT US <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
