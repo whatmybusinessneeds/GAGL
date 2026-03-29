@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings, ClipboardList, FileText, MapPin, Mail, Phone } from "lucide-react";
 
 interface Project {
   id: number;
@@ -80,6 +80,49 @@ interface PortalContentItem {
   createdAt: string;
 }
 
+interface JobItem {
+  id: number;
+  title: string;
+  location: string;
+  department: string;
+  type: string;
+  description: string | null;
+  requirements: string | null;
+  active: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+interface ApplicationItem {
+  id: number;
+  jobId: number;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  coverLetter: string | null;
+  resumeUrl: string | null;
+  status: string;
+  createdAt: string;
+}
+
+const JOB_DEPARTMENTS = [
+  "Engineering",
+  "Operations",
+  "Drilling",
+  "Trading",
+  "Risk Management",
+  "Research",
+  "Logistics",
+  "Finance",
+  "Human Resources",
+  "IT",
+  "Management",
+];
+
+const JOB_TYPES = ["Full-Time", "Part-Time", "Contract", "Internship"];
+
+const APPLICATION_STATUSES = ["New", "Reviewing", "Shortlisted", "Interview", "Offered", "Hired", "Rejected"];
+
 const PROJECT_CATEGORIES = [
   "Drilling & Well Services",
   "Completion & Production",
@@ -100,7 +143,7 @@ export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers" | "jobs">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -143,6 +186,16 @@ export default function AdminDashboard() {
     title: "", slug: "", category: "General", description: "", coverImage: "", content: "",
     accessLevel: "all", featured: false, sortOrder: 0,
   });
+  const [jobsList, setJobsList] = useState<JobItem[]>([]);
+  const [editingJob, setEditingJob] = useState<JobItem | null>(null);
+  const [showJobForm, setShowJobForm] = useState(false);
+  const [jobForm, setJobForm] = useState({
+    title: "", location: "", department: "Engineering", type: "Full-Time",
+    description: "", requirements: "", active: true, sortOrder: 0,
+  });
+  const [applicationsList, setApplicationsList] = useState<ApplicationItem[]>([]);
+  const [viewingJobApps, setViewingJobApps] = useState<JobItem | null>(null);
+  const [viewingApplication, setViewingApplication] = useState<ApplicationItem | null>(null);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ current: "", new: "", confirm: "" });
   const [passwordError, setPasswordError] = useState("");
@@ -162,6 +215,7 @@ export default function AdminDashboard() {
       loadClientProjects();
       loadPortalUsers();
       loadPortalContent();
+      loadJobs();
     }
   }, [authenticated]);
 
@@ -567,6 +621,67 @@ export default function AdminDashboard() {
     e.target.value = "";
   };
 
+  const loadJobs = async () => {
+    try { const data = await api.getJobs(); setJobsList(data); } catch {}
+  };
+
+  const loadApplications = async (jobId?: number) => {
+    try {
+      const data = jobId ? await api.getJobApplications(jobId) : await api.getApplications();
+      setApplicationsList(data);
+    } catch {}
+  };
+
+  const handleJobSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = {
+      ...jobForm,
+      description: jobForm.description || null,
+      requirements: jobForm.requirements || null,
+    };
+    if (editingJob) {
+      await api.updateJob(editingJob.id, payload);
+    } else {
+      await api.createJob(payload);
+    }
+    setShowJobForm(false);
+    setEditingJob(null);
+    setJobForm({ title: "", location: "", department: "Engineering", type: "Full-Time", description: "", requirements: "", active: true, sortOrder: 0 });
+    loadJobs();
+  };
+
+  const handleJobEdit = (job: JobItem) => {
+    setEditingJob(job);
+    setJobForm({
+      title: job.title, location: job.location, department: job.department, type: job.type,
+      description: job.description || "", requirements: job.requirements || "",
+      active: job.active, sortOrder: job.sortOrder,
+    });
+    setShowJobForm(true);
+  };
+
+  const handleJobDelete = async (id: number) => {
+    if (!confirm("Delete this job posting and all its applications?")) return;
+    await api.deleteJob(id);
+    loadJobs();
+  };
+
+  const handleViewApplications = async (job: JobItem) => {
+    setViewingJobApps(job);
+    await loadApplications(job.id);
+  };
+
+  const handleUpdateApplicationStatus = async (appId: number, status: string) => {
+    await api.updateApplication(appId, { status });
+    if (viewingJobApps) await loadApplications(viewingJobApps.id);
+  };
+
+  const handleDeleteApplication = async (id: number) => {
+    if (!confirm("Delete this application?")) return;
+    await api.deleteApplication(id);
+    if (viewingJobApps) await loadApplications(viewingJobApps.id);
+  };
+
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
@@ -784,6 +899,12 @@ export default function AdminDashboard() {
             {portalUsers.filter(u => !u.approved).length > 0 && (
               <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{portalUsers.filter(u => !u.approved).length}</span>
             )}
+          </button>
+          <button
+            onClick={() => setActiveTab("jobs")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "jobs" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <ClipboardList className="w-5 h-5" /> Job Openings
           </button>
         </div>
 
@@ -1716,6 +1837,208 @@ export default function AdminDashboard() {
                   </div>
                 ))}
               </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "jobs" && !viewingJobApps && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <ClipboardList className="w-6 h-6" /> Job Openings
+              </h2>
+              <button
+                onClick={() => { setEditingJob(null); setJobForm({ title: "", location: "", department: "Engineering", type: "Full-Time", description: "", requirements: "", active: true, sortOrder: 0 }); setShowJobForm(true); }}
+                className="bg-primary text-white px-4 py-2 font-bold flex items-center gap-2 hover:bg-accent transition-colors text-sm"
+              >
+                <Plus className="w-5 h-5" /> New Job Posting
+              </button>
+            </div>
+
+            {showJobForm && (
+              <div className="bg-gray-50 border border-border p-6 mb-6">
+                <h3 className="font-bold text-primary mb-4">{editingJob ? "Edit Job Posting" : "Create Job Posting"}</h3>
+                <form onSubmit={handleJobSave} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Job Title *</label>
+                      <input value={jobForm.title} onChange={e => setJobForm(f => ({ ...f, title: e.target.value }))} required className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary" placeholder="e.g. Senior Drilling Engineer" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Location *</label>
+                      <input value={jobForm.location} onChange={e => setJobForm(f => ({ ...f, location: e.target.value }))} required className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary" placeholder="e.g. Lagos, Nigeria" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Department *</label>
+                      <select value={jobForm.department} onChange={e => setJobForm(f => ({ ...f, department: e.target.value }))} className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                        {JOB_DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Job Type</label>
+                      <select value={jobForm.type} onChange={e => setJobForm(f => ({ ...f, type: e.target.value }))} className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                        {JOB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Job Description</label>
+                    <textarea value={jobForm.description} onChange={e => setJobForm(f => ({ ...f, description: e.target.value }))} rows={4} className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none" placeholder="Describe the role, responsibilities..." />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Requirements</label>
+                    <textarea value={jobForm.requirements} onChange={e => setJobForm(f => ({ ...f, requirements: e.target.value }))} rows={4} className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none" placeholder="List qualifications, skills, experience..." />
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={jobForm.active} onChange={e => setJobForm(f => ({ ...f, active: e.target.checked }))} className="w-4 h-4" />
+                      <span className="text-sm font-semibold text-gray-700">Active (visible on careers page)</span>
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <label className="text-sm font-semibold text-gray-700">Sort Order</label>
+                      <input type="number" value={jobForm.sortOrder} onChange={e => setJobForm(f => ({ ...f, sortOrder: Number(e.target.value) }))} className="w-20 border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <button type="submit" className="bg-primary text-white px-6 py-2 font-bold hover:bg-accent transition-colors text-sm">
+                      {editingJob ? "Update" : "Create"} Job
+                    </button>
+                    <button type="button" onClick={() => { setShowJobForm(false); setEditingJob(null); }} className="border border-gray-300 px-6 py-2 font-bold text-gray-600 hover:bg-gray-50 transition-colors text-sm">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {jobsList.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">No job postings yet. Create your first one above.</p>
+            ) : (
+              <div className="space-y-3">
+                {jobsList.map((job) => (
+                  <div key={job.id} className={`flex flex-col md:flex-row md:items-center justify-between p-4 bg-white border ${job.active ? "border-border" : "border-red-200 bg-red-50/30"}`}>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-primary">{job.title}</h4>
+                        {!job.active && <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded font-semibold">Inactive</span>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
+                        <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {job.location}</span>
+                        <span>•</span>
+                        <span>{job.department}</span>
+                        <span>•</span>
+                        <span>{job.type}</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-3 md:mt-0 shrink-0">
+                      <button onClick={() => handleViewApplications(job)} className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-sm rounded transition-colors">
+                        <FileText className="w-4 h-4" /> Applications
+                      </button>
+                      <button onClick={() => handleJobEdit(job)} className="p-2 text-gray-500 hover:bg-gray-100 rounded"><Edit className="w-4 h-4" /></button>
+                      <button onClick={() => handleJobDelete(job.id)} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "jobs" && viewingJobApps && (
+          <>
+            <div className="flex items-center gap-3 mb-6">
+              <button onClick={() => { setViewingJobApps(null); setViewingApplication(null); }} className="text-gray-500 hover:text-primary">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div>
+                <h2 className="text-xl font-display font-bold text-primary">Applications: {viewingJobApps.title}</h2>
+                <p className="text-sm text-muted-foreground">{viewingJobApps.location} • {viewingJobApps.department}</p>
+              </div>
+            </div>
+
+            {viewingApplication ? (
+              <div className="bg-white border border-border p-6">
+                <div className="flex items-start justify-between mb-6">
+                  <div>
+                    <h3 className="text-lg font-bold text-primary">{viewingApplication.fullName}</h3>
+                    <div className="flex flex-wrap gap-3 text-sm text-muted-foreground mt-1">
+                      <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" /> {viewingApplication.email}</span>
+                      {viewingApplication.phone && <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5" /> {viewingApplication.phone}</span>}
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1">Applied: {new Date(viewingApplication.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <button onClick={() => setViewingApplication(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+                    <select
+                      value={viewingApplication.status}
+                      onChange={e => { handleUpdateApplicationStatus(viewingApplication.id, e.target.value); setViewingApplication({ ...viewingApplication, status: e.target.value }); }}
+                      className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    >
+                      {APPLICATION_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  {viewingApplication.resumeUrl && (
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Resume</label>
+                      <a
+                        href={viewingApplication.resumeUrl.startsWith("/api") ? viewingApplication.resumeUrl : `/api/storage${viewingApplication.resumeUrl}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 font-semibold text-sm hover:bg-accent transition-colors"
+                      >
+                        <FileText className="w-4 h-4" /> View Resume (PDF)
+                      </a>
+                    </div>
+                  )}
+                </div>
+
+                {viewingApplication.coverLetter && (
+                  <div className="mt-6">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Cover Letter</label>
+                    <div className="bg-gray-50 border border-gray-200 p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{viewingApplication.coverLetter}</div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                {applicationsList.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-8">No applications received for this position yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {applicationsList.map((app) => (
+                      <div key={app.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-white border border-border hover:shadow-sm transition-shadow">
+                        <div className="flex-1 cursor-pointer" onClick={() => setViewingApplication(app)}>
+                          <h4 className="font-bold text-primary">{app.fullName}</h4>
+                          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
+                            <span>{app.email}</span>
+                            <span>•</span>
+                            <span>{new Date(app.createdAt).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 mt-3 md:mt-0 shrink-0">
+                          <span className={`text-xs font-bold px-3 py-1 rounded ${
+                            app.status === "New" ? "bg-blue-100 text-blue-700" :
+                            app.status === "Reviewing" ? "bg-yellow-100 text-yellow-700" :
+                            app.status === "Shortlisted" ? "bg-green-100 text-green-700" :
+                            app.status === "Interview" ? "bg-purple-100 text-purple-700" :
+                            app.status === "Offered" ? "bg-emerald-100 text-emerald-700" :
+                            app.status === "Hired" ? "bg-green-200 text-green-800" :
+                            app.status === "Rejected" ? "bg-red-100 text-red-700" :
+                            "bg-gray-100 text-gray-700"
+                          }`}>{app.status}</span>
+                          {app.resumeUrl && <FileText className="w-4 h-4 text-primary" title="Has resume" />}
+                          <button onClick={() => setViewingApplication(app)} className="p-1.5 text-gray-500 hover:bg-gray-100 rounded"><Eye className="w-4 h-4" /></button>
+                          <button onClick={() => handleDeleteApplication(app.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </>
         )}

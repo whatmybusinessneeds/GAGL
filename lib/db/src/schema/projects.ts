@@ -122,3 +122,37 @@ export const siteSettingsTable = pgTable("site_settings", {
   key: text("key").notNull().unique(),
   value: text("value").notNull(),
 });
+
+export const jobOpeningsTable = pgTable("job_openings", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  location: text("location").notNull(),
+  department: text("department").notNull(),
+  type: text("type").notNull().default("Full-Time"),
+  description: text("description"),
+  requirements: text("requirements"),
+  active: boolean("active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertJobOpeningSchema = createInsertSchema(jobOpeningsTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertJobOpening = z.infer<typeof insertJobOpeningSchema>;
+export type JobOpening = typeof jobOpeningsTable.$inferSelect;
+
+export const jobApplicationsTable = pgTable("job_applications", {
+  id: serial("id").primaryKey(),
+  jobId: integer("job_id").notNull().references(() => jobOpeningsTable.id, { onDelete: "cascade" }),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  coverLetter: text("cover_letter"),
+  resumeUrl: text("resume_url"),
+  status: text("status").notNull().default("New"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertJobApplicationSchema = createInsertSchema(jobApplicationsTable).omit({ id: true, createdAt: true });
+export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
+export type JobApplication = typeof jobApplicationsTable.$inferSelect;
