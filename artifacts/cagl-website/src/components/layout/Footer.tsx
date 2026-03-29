@@ -10,15 +10,15 @@ export function Footer() {
           <div className="space-y-6">
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex flex-col">
-                <span className="font-display font-extrabold text-xl tracking-tight text-white leading-none">
+                <span className="font-display font-extrabold text-2xl tracking-tight text-white leading-none">
                   CAGL GLOBAL
                 </span>
-                <span className="text-[0.6rem] font-medium tracking-widest text-green-300 uppercase">
+                <span className="text-xs font-medium tracking-widest text-green-300 uppercase">
                   Company Limited
                 </span>
               </div>
             </Link>
-            <p className="text-white/70 text-sm leading-relaxed">
+            <p className="text-white/70 text-[15px] leading-relaxed">
               Connecting Global Energy Markets. CAGL Global specializes in oilfield services, trading, and distribution of crude oil and petroleum products worldwide.
             </p>
             <div className="flex space-x-4">
@@ -44,7 +44,7 @@ export function Footer() {
                 { name: "Careers", href: "/careers" }
               ].map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href} className="text-white/70 hover:text-white flex items-center group transition-colors text-sm">
+                  <Link href={item.href} className="text-white/70 hover:text-white flex items-center group transition-colors text-[15px]">
                     <ArrowRight className="w-4 h-4 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 mr-2 transition-all text-accent" />
                     {item.name}
                   </Link>
@@ -66,7 +66,7 @@ export function Footer() {
                 { name: "Oilfield Services", href: "/what-we-do" }
               ].map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href} className="text-white/70 hover:text-white flex items-center group transition-colors text-sm">
+                  <Link href={item.href} className="text-white/70 hover:text-white flex items-center group transition-colors text-[15px]">
                     <ArrowRight className="w-4 h-4 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 mr-2 transition-all text-accent" />
                     {item.name}
                   </Link>
@@ -82,7 +82,7 @@ export function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 text-accent mr-3 mt-1 shrink-0" />
-                <span className="text-white/70 text-sm">
+                <span className="text-white/70 text-[15px]">
                   128-132, Old Michelin Compound,<br />
                   Trans Amadi Industrial Layout,<br />
                   Port-Harcourt, Nigeria
@@ -90,11 +90,11 @@ export function Footer() {
               </li>
               <li className="flex items-center">
                 <Phone className="w-5 h-5 text-accent mr-3 shrink-0" />
-                <span className="text-white/70 text-sm">+234 906 4670 459<br />+234 808 6734 958</span>
+                <span className="text-white/70 text-[15px]">+234 906 4670 459<br />+234 808 6734 958</span>
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 text-accent mr-3 shrink-0" />
-                <span className="text-white/70 text-sm">info@caglglobal.com</span>
+                <span className="text-white/70 text-[15px]">info@caglglobal.com</span>
               </li>
             </ul>
           </div>
@@ -102,10 +102,10 @@ export function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-white/50 text-sm text-center md:text-left">
+          <p className="text-white/50 text-[15px] text-center md:text-left">
             &copy; 2026 CAGL Global Company Limited. All Rights Reserved.
           </p>
-          <div className="flex gap-6 text-sm text-white/50">
+          <div className="flex gap-6 text-[15px] text-white/50">
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white transition-colors">Terms of Use</Link>
             <Link href="/sitemap" className="hover:text-white transition-colors">Sitemap</Link>
