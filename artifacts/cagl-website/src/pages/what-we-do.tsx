@@ -59,12 +59,13 @@ export default function WhatWeDo() {
   return (
     <PageLayout>
       <div className="bg-gray-900 py-24 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
+        <div className="absolute inset-0">
           <img
-            src={`${import.meta.env.BASE_URL}images/hero-1.png`}
+            src={`${import.meta.env.BASE_URL}images/services-hero.png`}
             alt=""
             className="w-full h-full object-cover"
           />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(145,50%,18%)]/90 via-[hsl(145,50%,18%)]/60 to-[hsl(145,50%,18%)]/30" />
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <h1 className="text-4xl md:text-6xl font-display font-extrabold text-white mb-4">
