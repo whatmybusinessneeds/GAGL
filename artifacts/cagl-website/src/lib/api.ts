@@ -67,6 +67,11 @@ export const api = {
   updateApplication: (id: number, data: any) => fetchApi(`/applications/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteApplication: (id: number) => fetchApi(`/applications/${id}`, { method: "DELETE" }),
 
+  getGeneralApplications: () => fetchApi("/general-applications"),
+  createGeneralApplication: (data: any) => fetchApi("/general-applications", { method: "POST", body: JSON.stringify(data) }),
+  updateGeneralApplication: (id: number, data: any) => fetchApi(`/general-applications/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteGeneralApplication: (id: number) => fetchApi(`/general-applications/${id}`, { method: "DELETE" }),
+
   getPortalContent: () => fetchApi("/portal/content"),
   getPortalContentBySlug: (slug: string) => fetchApi(`/portal/content/${slug}`),
   createPortalContent: (data: any) => fetchApi("/portal/content", { method: "POST", body: JSON.stringify(data) }),

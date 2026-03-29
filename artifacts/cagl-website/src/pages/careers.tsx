@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { Link } from "wouter";
-import { ArrowRight, X, Upload, CheckCircle, MapPin, Building2, Clock, FileText } from "lucide-react";
+import { ArrowRight, X, Upload, CheckCircle, MapPin, Building2, Clock, FileText, Send, Briefcase, User } from "lucide-react";
 import { api } from "@/lib/api";
 
 interface Job {
@@ -15,6 +15,33 @@ interface Job {
   active: boolean;
 }
 
+const AREAS_OF_INTEREST = [
+  "Marine & Offshore Operations",
+  "Oil & Gas Engineering",
+  "Pipeline Construction & Installation",
+  "Subsea Operations & Diving",
+  "Vessel Chartering & Management",
+  "Project Management",
+  "Logistics & Supply Chain",
+  "Procurement & Contracts",
+  "Health, Safety & Environment (HSE)",
+  "Mechanical / Electrical Engineering",
+  "Civil / Structural Engineering",
+  "Welding & Fabrication",
+  "Information Technology",
+  "Finance & Accounting",
+  "Human Resources",
+  "Administration & Corporate Services",
+  "Other",
+];
+
+const EXPERIENCE_LEVELS = [
+  "Entry Level (0-2 years)",
+  "Mid Level (3-5 years)",
+  "Senior Level (6-10 years)",
+  "Expert (10+ years)",
+];
+
 export default function Careers() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,6 +54,22 @@ export default function Careers() {
     fullName: "",
     email: "",
     phone: "",
+    coverLetter: "",
+    resumeUrl: "",
+    resumeName: "",
+  });
+
+  const [showGeneralForm, setShowGeneralForm] = useState(false);
+  const [generalSubmitting, setGeneralSubmitting] = useState(false);
+  const [generalSubmitted, setGeneralSubmitted] = useState(false);
+  const [generalUploadingResume, setGeneralUploadingResume] = useState(false);
+  const [generalForm, setGeneralForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    areaOfInterest: "",
+    yearsExperience: "",
+    currentRole: "",
     coverLetter: "",
     resumeUrl: "",
     resumeName: "",
@@ -59,6 +102,29 @@ export default function Careers() {
     }
   };
 
+  const handleGeneralResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.type !== "application/pdf") {
+      alert("Please upload a PDF file");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert("File must be under 10MB");
+      return;
+    }
+    setGeneralUploadingResume(true);
+    try {
+      const { uploadURL, objectPath } = await api.requestUploadUrl({ name: file.name, size: file.size, type: file.type });
+      await fetch(uploadURL, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
+      setGeneralForm(f => ({ ...f, resumeUrl: objectPath, resumeName: file.name }));
+    } catch {
+      alert("Failed to upload resume. Please try again.");
+    } finally {
+      setGeneralUploadingResume(false);
+    }
+  };
+
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!applyingJob) return;
@@ -80,10 +146,38 @@ export default function Careers() {
     }
   };
 
+  const handleGeneralApply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGeneralSubmitting(true);
+    try {
+      await api.createGeneralApplication({
+        fullName: generalForm.fullName,
+        email: generalForm.email,
+        phone: generalForm.phone || null,
+        areaOfInterest: generalForm.areaOfInterest,
+        yearsExperience: generalForm.yearsExperience || null,
+        currentRole: generalForm.currentRole || null,
+        coverLetter: generalForm.coverLetter || null,
+        resumeUrl: generalForm.resumeUrl || null,
+      });
+      setGeneralSubmitted(true);
+    } catch {
+      alert("Failed to submit application. Please try again.");
+    } finally {
+      setGeneralSubmitting(false);
+    }
+  };
+
   const closeModal = () => {
     setApplyingJob(null);
     setSubmitted(false);
     setAppForm({ fullName: "", email: "", phone: "", coverLetter: "", resumeUrl: "", resumeName: "" });
+  };
+
+  const resetGeneralForm = () => {
+    setShowGeneralForm(false);
+    setGeneralSubmitted(false);
+    setGeneralForm({ fullName: "", email: "", phone: "", areaOfInterest: "", yearsExperience: "", currentRole: "", coverLetter: "", resumeUrl: "", resumeName: "" });
   };
 
   return (
@@ -135,7 +229,7 @@ export default function Careers() {
           <div className="text-center py-16">
             <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
             <p className="text-lg text-muted-foreground">No open positions at this time.</p>
-            <p className="text-sm text-gray-400 mt-2">Please check back later for new opportunities.</p>
+            <p className="text-sm text-gray-400 mt-2">Don't see a role that fits? Submit a general application below — we'd love to hear from you.</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -171,6 +265,199 @@ export default function Careers() {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="bg-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-primary/20 flex items-center justify-center rounded">
+                  <Send className="w-5 h-5 text-primary" />
+                </div>
+                <span className="text-xs font-bold text-primary uppercase tracking-widest">General Application</span>
+              </div>
+              <h3 className="text-3xl font-display font-extrabold text-white mb-4">
+                Don't See the Right Role?
+              </h3>
+              <p className="text-gray-400 leading-relaxed mb-6">
+                We're always looking for talented professionals to join our team across marine operations, oil & gas engineering, pipeline construction, logistics, and corporate services. Submit your resume and tell us about your expertise — when the right opportunity comes up, we'll reach out.
+              </p>
+              <div className="space-y-3 mb-8">
+                <div className="flex items-start gap-3">
+                  <Briefcase className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                  <p className="text-gray-300 text-sm">We recruit for marine & offshore ops, engineering, HSE, logistics, procurement, IT, and more</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <User className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                  <p className="text-gray-300 text-sm">Your application is kept on file and reviewed for future openings</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <FileText className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                  <p className="text-gray-300 text-sm">Upload your resume in PDF format for priority review</p>
+                </div>
+              </div>
+              {!showGeneralForm && (
+                <button
+                  onClick={() => setShowGeneralForm(true)}
+                  className="inline-flex items-center gap-2 bg-primary hover:bg-accent text-white font-bold px-8 py-4 transition-colors text-sm tracking-wide"
+                >
+                  Submit Your Resume <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div>
+              {generalSubmitted ? (
+                <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-10 text-center">
+                  <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
+                  <h4 className="text-xl font-bold text-white mb-2">Application Received!</h4>
+                  <p className="text-gray-400 mb-6">Thank you for your interest in CAGL Global. We've received your resume and will keep it on file. Our recruitment team will contact you when a matching position becomes available.</p>
+                  <button onClick={resetGeneralForm} className="bg-primary text-white px-8 py-3 font-bold hover:bg-accent transition-colors text-sm">
+                    Submit Another
+                  </button>
+                </div>
+              ) : showGeneralForm ? (
+                <form onSubmit={handleGeneralApply} className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 space-y-4">
+                  <h4 className="font-bold text-white text-lg mb-2">General Application</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-300 mb-1">Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={generalForm.fullName}
+                        onChange={e => setGeneralForm(f => ({ ...f, fullName: e.target.value }))}
+                        className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm placeholder:text-gray-500"
+                        placeholder="Your full name"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-300 mb-1">Email Address *</label>
+                      <input
+                        type="email"
+                        required
+                        value={generalForm.email}
+                        onChange={e => setGeneralForm(f => ({ ...f, email: e.target.value }))}
+                        className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm placeholder:text-gray-500"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-300 mb-1">Phone Number</label>
+                      <input
+                        type="tel"
+                        value={generalForm.phone}
+                        onChange={e => setGeneralForm(f => ({ ...f, phone: e.target.value }))}
+                        className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm placeholder:text-gray-500"
+                        placeholder="+234 ..."
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-300 mb-1">Current Role / Title</label>
+                      <input
+                        type="text"
+                        value={generalForm.currentRole}
+                        onChange={e => setGeneralForm(f => ({ ...f, currentRole: e.target.value }))}
+                        className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm placeholder:text-gray-500"
+                        placeholder="e.g. Drilling Supervisor"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-300 mb-1">Area of Interest *</label>
+                      <select
+                        required
+                        value={generalForm.areaOfInterest}
+                        onChange={e => setGeneralForm(f => ({ ...f, areaOfInterest: e.target.value }))}
+                        className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm"
+                      >
+                        <option value="" className="text-gray-900">Select area...</option>
+                        {AREAS_OF_INTEREST.map(a => <option key={a} value={a} className="text-gray-900">{a}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-300 mb-1">Years of Experience</label>
+                      <select
+                        value={generalForm.yearsExperience}
+                        onChange={e => setGeneralForm(f => ({ ...f, yearsExperience: e.target.value }))}
+                        className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm"
+                      >
+                        <option value="" className="text-gray-900">Select experience...</option>
+                        {EXPERIENCE_LEVELS.map(l => <option key={l} value={l} className="text-gray-900">{l}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-300 mb-1">Resume (PDF) *</label>
+                    <div className="border-2 border-dashed border-white/20 rounded-lg p-4 text-center hover:border-primary transition-colors">
+                      {generalForm.resumeName ? (
+                        <div className="flex items-center justify-center gap-2 text-sm text-primary font-medium">
+                          <FileText className="w-4 h-4" />
+                          {generalForm.resumeName}
+                          <button type="button" onClick={() => setGeneralForm(f => ({ ...f, resumeUrl: "", resumeName: "" }))} className="text-red-400 hover:text-red-300"><X className="w-4 h-4" /></button>
+                        </div>
+                      ) : generalUploadingResume ? (
+                        <p className="text-sm text-gray-400">Uploading...</p>
+                      ) : (
+                        <label className="cursor-pointer">
+                          <Upload className="w-6 h-6 text-gray-500 mx-auto mb-2" />
+                          <p className="text-sm text-gray-400">Click to upload your resume</p>
+                          <p className="text-xs text-gray-500 mt-1">PDF only, max 10MB</p>
+                          <input type="file" accept=".pdf,application/pdf" onChange={handleGeneralResumeUpload} className="hidden" />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-300 mb-1">Cover Letter / Additional Info</label>
+                    <textarea
+                      value={generalForm.coverLetter}
+                      onChange={e => setGeneralForm(f => ({ ...f, coverLetter: e.target.value }))}
+                      rows={3}
+                      className="w-full bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary text-sm resize-none placeholder:text-gray-500"
+                      placeholder="Tell us about your skills, certifications, and what type of role you're looking for..."
+                    />
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      type="submit"
+                      disabled={generalSubmitting || !generalForm.resumeUrl}
+                      className="flex-1 bg-primary hover:bg-accent text-white font-bold py-3 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                    >
+                      {generalSubmitting ? "Submitting..." : "Submit Application"}
+                      {!generalSubmitting && <Send className="w-4 h-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetGeneralForm}
+                      className="px-6 py-3 border border-white/20 text-gray-400 hover:text-white hover:border-white/40 font-bold transition-colors text-sm"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-8 text-center">
+                  <div className="w-16 h-16 bg-primary/20 flex items-center justify-center rounded-full mx-auto mb-4">
+                    <Send className="w-8 h-8 text-primary" />
+                  </div>
+                  <h4 className="text-lg font-bold text-white mb-2">Ready to Join CAGL Global?</h4>
+                  <p className="text-gray-400 text-sm mb-6">Click the button to fill out a quick form and attach your resume. It only takes a few minutes.</p>
+                  <button
+                    onClick={() => setShowGeneralForm(true)}
+                    className="inline-flex items-center gap-2 bg-primary hover:bg-accent text-white font-bold px-8 py-3 transition-colors text-sm"
+                  >
+                    Get Started <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       {viewingJob && (

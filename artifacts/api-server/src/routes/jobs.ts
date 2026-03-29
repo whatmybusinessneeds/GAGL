@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { jobOpeningsTable, jobApplicationsTable } from "@workspace/db/schema";
+import { jobOpeningsTable, jobApplicationsTable, generalApplicationsTable } from "@workspace/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
 
 const router = Router();
@@ -89,6 +89,41 @@ router.put("/applications/:id", async (req, res) => {
 router.delete("/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
   await db.delete(jobApplicationsTable).where(eq(jobApplicationsTable.id, id));
+  res.json({ success: true });
+});
+
+router.get("/general-applications", async (_req, res) => {
+  const apps = await db.select().from(generalApplicationsTable).orderBy(desc(generalApplicationsTable.createdAt));
+  res.json(apps);
+});
+
+router.post("/general-applications", async (req, res) => {
+  const { fullName, email, phone, areaOfInterest, yearsExperience, currentRole, coverLetter, resumeUrl } = req.body;
+  if (!fullName || !email || !areaOfInterest) return res.status(400).json({ error: "Full name, email, and area of interest are required" });
+  const [app] = await db.insert(generalApplicationsTable).values({
+    fullName, email,
+    phone: phone || null,
+    areaOfInterest,
+    yearsExperience: yearsExperience || null,
+    currentRole: currentRole || null,
+    coverLetter: coverLetter || null,
+    resumeUrl: resumeUrl || null,
+    status: "New",
+  }).returning();
+  res.json(app);
+});
+
+router.put("/general-applications/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { status } = req.body;
+  const [app] = await db.update(generalApplicationsTable).set({ status }).where(eq(generalApplicationsTable.id, id)).returning();
+  if (!app) return res.status(404).json({ error: "Application not found" });
+  res.json(app);
+});
+
+router.delete("/general-applications/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  await db.delete(generalApplicationsTable).where(eq(generalApplicationsTable.id, id));
   res.json({ success: true });
 });
 

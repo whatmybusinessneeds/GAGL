@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings, ClipboardList, FileText, MapPin, Mail, Phone } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings, ClipboardList, FileText, MapPin, Mail, Phone, Send } from "lucide-react";
 
 interface Project {
   id: number;
@@ -105,6 +105,20 @@ interface ApplicationItem {
   createdAt: string;
 }
 
+interface GeneralApplicationItem {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  areaOfInterest: string;
+  yearsExperience: string | null;
+  currentRole: string | null;
+  coverLetter: string | null;
+  resumeUrl: string | null;
+  status: string;
+  createdAt: string;
+}
+
 const JOB_DEPARTMENTS = [
   "Engineering",
   "Operations",
@@ -143,7 +157,7 @@ export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers" | "jobs">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers" | "jobs" | "generalApps">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -196,6 +210,8 @@ export default function AdminDashboard() {
   const [applicationsList, setApplicationsList] = useState<ApplicationItem[]>([]);
   const [viewingJobApps, setViewingJobApps] = useState<JobItem | null>(null);
   const [viewingApplication, setViewingApplication] = useState<ApplicationItem | null>(null);
+  const [generalApplicationsList, setGeneralApplicationsList] = useState<GeneralApplicationItem[]>([]);
+  const [viewingGeneralApp, setViewingGeneralApp] = useState<GeneralApplicationItem | null>(null);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ current: "", new: "", confirm: "" });
   const [passwordError, setPasswordError] = useState("");
@@ -216,6 +232,7 @@ export default function AdminDashboard() {
       loadPortalUsers();
       loadPortalContent();
       loadJobs();
+      loadGeneralApplications();
     }
   }, [authenticated]);
 
@@ -625,6 +642,10 @@ export default function AdminDashboard() {
     try { const data = await api.getJobs(); setJobsList(data); } catch {}
   };
 
+  const loadGeneralApplications = async () => {
+    try { const data = await api.getGeneralApplications(); setGeneralApplicationsList(data); } catch {}
+  };
+
   const loadApplications = async (jobId?: number) => {
     try {
       const data = jobId ? await api.getJobApplications(jobId) : await api.getApplications();
@@ -680,6 +701,18 @@ export default function AdminDashboard() {
     if (!confirm("Delete this application?")) return;
     await api.deleteApplication(id);
     if (viewingJobApps) await loadApplications(viewingJobApps.id);
+  };
+
+  const handleUpdateGeneralAppStatus = async (id: number, status: string) => {
+    await api.updateGeneralApplication(id, { status });
+    await loadGeneralApplications();
+  };
+
+  const handleDeleteGeneralApp = async (id: number) => {
+    if (!confirm("Delete this general application?")) return;
+    await api.deleteGeneralApplication(id);
+    setViewingGeneralApp(null);
+    await loadGeneralApplications();
   };
 
   if (!authenticated) {
@@ -905,6 +938,15 @@ export default function AdminDashboard() {
             className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "jobs" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
           >
             <ClipboardList className="w-5 h-5" /> Job Openings
+          </button>
+          <button
+            onClick={() => setActiveTab("generalApps")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "generalApps" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <Send className="w-5 h-5" /> General Apps
+            {generalApplicationsList.filter(a => a.status === "New").length > 0 && (
+              <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{generalApplicationsList.filter(a => a.status === "New").length}</span>
+            )}
           </button>
         </div>
 
@@ -2041,6 +2083,132 @@ export default function AdminDashboard() {
               </>
             )}
           </>
+        )}
+
+        {activeTab === "generalApps" && !viewingGeneralApp && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-display font-bold text-primary flex items-center gap-2">
+                <Send className="w-6 h-6" /> General Applications
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {generalApplicationsList.length} total &middot; {generalApplicationsList.filter(a => a.status === "New").length} new
+              </p>
+            </div>
+
+            {generalApplicationsList.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">No general applications received yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {generalApplicationsList.map((app) => (
+                  <div key={app.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-white border border-border hover:shadow-sm transition-shadow cursor-pointer" onClick={() => setViewingGeneralApp(app)}>
+                    <div className="flex-1">
+                      <h4 className="font-bold text-primary">{app.fullName}</h4>
+                      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
+                        <span>{app.email}</span>
+                        <span>•</span>
+                        <span className="font-medium text-gray-600">{app.areaOfInterest}</span>
+                        {app.yearsExperience && <><span>•</span><span>{app.yearsExperience}</span></>}
+                        <span>•</span>
+                        <span>{new Date(app.createdAt).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 mt-3 md:mt-0 shrink-0">
+                      <span className={`text-xs font-bold px-3 py-1 rounded ${
+                        app.status === "New" ? "bg-blue-100 text-blue-700" :
+                        app.status === "Reviewing" ? "bg-yellow-100 text-yellow-700" :
+                        app.status === "Shortlisted" ? "bg-green-100 text-green-700" :
+                        app.status === "Interview" ? "bg-purple-100 text-purple-700" :
+                        app.status === "Offered" ? "bg-emerald-100 text-emerald-700" :
+                        app.status === "Hired" ? "bg-green-200 text-green-800" :
+                        app.status === "Rejected" ? "bg-red-100 text-red-700" :
+                        "bg-gray-100 text-gray-700"
+                      }`}>{app.status}</span>
+                      {app.resumeUrl && <FileText className="w-4 h-4 text-primary" title="Has resume" />}
+                      <button onClick={(e) => { e.stopPropagation(); setViewingGeneralApp(app); }} className="p-1.5 text-gray-500 hover:bg-gray-100 rounded"><Eye className="w-4 h-4" /></button>
+                      <button onClick={(e) => { e.stopPropagation(); handleDeleteGeneralApp(app.id); }} className="p-1.5 text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "generalApps" && viewingGeneralApp && (
+          <div className="bg-white border border-border p-6">
+            <div className="flex items-start justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setViewingGeneralApp(null)} className="text-gray-500 hover:text-primary">
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div>
+                  <h3 className="text-lg font-bold text-primary">{viewingGeneralApp.fullName}</h3>
+                  <div className="flex flex-wrap gap-3 text-sm text-muted-foreground mt-1">
+                    <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" /> {viewingGeneralApp.email}</span>
+                    {viewingGeneralApp.phone && <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5" /> {viewingGeneralApp.phone}</span>}
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">Submitted: {new Date(viewingGeneralApp.createdAt).toLocaleDateString()}</p>
+                </div>
+              </div>
+              <button onClick={() => setViewingGeneralApp(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Area of Interest</label>
+                <p className="text-sm bg-gray-50 px-3 py-2 border border-gray-200">{viewingGeneralApp.areaOfInterest}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Experience Level</label>
+                <p className="text-sm bg-gray-50 px-3 py-2 border border-gray-200">{viewingGeneralApp.yearsExperience || "Not specified"}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Current Role</label>
+                <p className="text-sm bg-gray-50 px-3 py-2 border border-gray-200">{viewingGeneralApp.currentRole || "Not specified"}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+                <select
+                  value={viewingGeneralApp.status}
+                  onChange={e => { handleUpdateGeneralAppStatus(viewingGeneralApp.id, e.target.value); setViewingGeneralApp({ ...viewingGeneralApp, status: e.target.value }); }}
+                  className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                >
+                  {APPLICATION_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {viewingGeneralApp.resumeUrl && (
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Resume</label>
+                <a
+                  href={viewingGeneralApp.resumeUrl.startsWith("/api") ? viewingGeneralApp.resumeUrl : `/api/storage${viewingGeneralApp.resumeUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 font-semibold text-sm hover:bg-accent transition-colors"
+                >
+                  <FileText className="w-4 h-4" /> View Resume (PDF)
+                </a>
+              </div>
+            )}
+
+            {viewingGeneralApp.coverLetter && (
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Cover Letter / Additional Info</label>
+                <div className="bg-gray-50 border border-gray-200 p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{viewingGeneralApp.coverLetter}</div>
+              </div>
+            )}
+
+            <div className="flex gap-3 pt-4 border-t border-border">
+              <button onClick={() => setViewingGeneralApp(null)} className="px-6 py-2 border border-gray-300 text-gray-600 font-bold text-sm hover:bg-gray-50 transition-colors">
+                Back to List
+              </button>
+              <button onClick={() => handleDeleteGeneralApp(viewingGeneralApp.id)} className="px-6 py-2 bg-red-50 text-red-600 font-bold text-sm hover:bg-red-100 transition-colors">
+                Delete Application
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>

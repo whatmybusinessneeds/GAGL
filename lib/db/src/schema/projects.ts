@@ -156,3 +156,21 @@ export const jobApplicationsTable = pgTable("job_applications", {
 export const insertJobApplicationSchema = createInsertSchema(jobApplicationsTable).omit({ id: true, createdAt: true });
 export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
 export type JobApplication = typeof jobApplicationsTable.$inferSelect;
+
+export const generalApplicationsTable = pgTable("general_applications", {
+  id: serial("id").primaryKey(),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  areaOfInterest: text("area_of_interest").notNull(),
+  yearsExperience: text("years_experience"),
+  currentRole: text("current_role"),
+  coverLetter: text("cover_letter"),
+  resumeUrl: text("resume_url"),
+  status: text("status").notNull().default("New"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertGeneralApplicationSchema = createInsertSchema(generalApplicationsTable).omit({ id: true, createdAt: true });
+export type InsertGeneralApplication = z.infer<typeof insertGeneralApplicationSchema>;
+export type GeneralApplication = typeof generalApplicationsTable.$inferSelect;
