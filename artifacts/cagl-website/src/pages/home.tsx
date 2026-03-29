@@ -480,7 +480,7 @@ export default function Home() {
           <div className="relative min-h-[400px] lg:min-h-full h-full">
             <img
               src={`${import.meta.env.BASE_URL}images/careers.png`}
-              alt="Trading Floor"
+              alt="CAGL Global professionals working in modern office"
               className="absolute inset-0 w-full h-full object-cover"
             />
           </div>
