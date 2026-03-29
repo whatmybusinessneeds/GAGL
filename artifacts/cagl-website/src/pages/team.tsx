@@ -52,10 +52,10 @@ export default function Team() {
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
-          <h1 className="text-4xl md:text-6xl font-display font-extrabold text-white mb-4">
+          <h1 className="text-4xl md:text-5xl font-display font-extrabold text-white mb-4 max-w-lg">
             Our Leadership, Your Partners in Success
           </h1>
-          <p className="text-white/80 text-lg max-w-xl">
+          <p className="text-white/80 text-lg max-w-md">
             Excellence Through Expert Teams and Innovation
           </p>
           <div className="flex gap-2 text-sm text-white/60 mt-6">
