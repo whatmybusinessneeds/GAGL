@@ -49,8 +49,19 @@ export default function About() {
   return (
     <PageLayout>
       <div className="bg-gray-900 py-24 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={`${import.meta.env.BASE_URL}images/about-hero.png`}
+            alt=""
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(145,50%,18%)]/85 via-[hsl(145,50%,18%)]/55 to-[hsl(145,50%,18%)]/25" />
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <h1 className="text-4xl md:text-6xl font-display font-extrabold text-white mb-4">About Us</h1>
+          <h1 className="text-4xl md:text-6xl font-display font-extrabold text-white mb-4">Leading the Future of<br />Energy Services</h1>
+          <p className="text-white/80 text-lg max-w-2xl mb-4">
+            CAGL GLOBAL COMPANY LIMITED is a globally focused company providing comprehensive solutions to the oil and gas industry through innovation, expertise, and unwavering commitment to excellence.
+          </p>
           <div className="flex gap-2 text-sm text-white/70">
             <Link href="/" className="hover:text-white">Home</Link>
             <span>/</span>
