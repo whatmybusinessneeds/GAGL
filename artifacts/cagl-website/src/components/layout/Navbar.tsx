@@ -9,6 +9,7 @@ const navLinks = [
   { name: "Services", href: "/what-we-do" },
   { name: "Team", href: "/team" },
   { name: "Projects", href: "/projects" },
+  { name: "News & Articles", href: "/newsroom" },
   { name: "Careers", href: "/careers" },
 ];
 
@@ -54,7 +55,7 @@ export function Navbar() {
               </div>
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-6">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
