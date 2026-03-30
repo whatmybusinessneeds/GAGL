@@ -9,7 +9,7 @@ export function Footer() {
           
           <div className="space-y-6">
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex flex-col">
+              <div className="flex flex-col items-center">
                 <span className="font-display font-extrabold text-2xl tracking-tight text-white leading-none">
                   CAGL GLOBAL
                 </span>

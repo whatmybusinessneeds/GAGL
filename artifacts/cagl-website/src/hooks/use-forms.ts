@@ -1,18 +1,16 @@
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
-// Dummy mutation hook to simulate backend contact form submission
 export function useContactForm() {
   const { toast } = useToast();
   
   return useMutation({
     mutationFn: async (data: Record<string, string>) => {
-      // Simulate network latency
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      if (!data.email || !data.name) {
+      if (!data.email || !data.name || !data.message) {
         throw new Error("Missing required fields");
       }
-      return { success: true, message: "Message sent successfully." };
+      return api.createContactMessage(data);
     },
     onSuccess: () => {
       toast({
@@ -30,7 +28,6 @@ export function useContactForm() {
   });
 }
 
-// Dummy mutation hook to simulate newsletter subscription
 export function useNewsletter() {
   const { toast } = useToast();
   

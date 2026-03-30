@@ -18,7 +18,11 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    mutation.mutate(formData);
+    mutation.mutate(formData, {
+      onSuccess: () => {
+        setFormData({ name: "", email: "", phone: "", company: "", subject: "General Inquiry", message: "" });
+      }
+    });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {

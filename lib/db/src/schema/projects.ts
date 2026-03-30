@@ -174,3 +174,19 @@ export const generalApplicationsTable = pgTable("general_applications", {
 export const insertGeneralApplicationSchema = createInsertSchema(generalApplicationsTable).omit({ id: true, createdAt: true });
 export type InsertGeneralApplication = z.infer<typeof insertGeneralApplicationSchema>;
 export type GeneralApplication = typeof generalApplicationsTable.$inferSelect;
+
+export const contactMessagesTable = pgTable("contact_messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  company: text("company"),
+  subject: text("subject").notNull().default("General Inquiry"),
+  message: text("message").notNull(),
+  status: text("status").notNull().default("New"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertContactMessageSchema = createInsertSchema(contactMessagesTable).omit({ id: true, createdAt: true });
+export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+export type ContactMessage = typeof contactMessagesTable.$inferSelect;

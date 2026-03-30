@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
-import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings, ClipboardList, FileText, MapPin, Mail, Phone, Send } from "lucide-react";
+import { Plus, Edit, Trash2, Image, Video, Eye, LogOut, LayoutDashboard, FolderOpen, ArrowLeft, Upload, X, GripVertical, Handshake, Newspaper, Globe, Loader2, Briefcase, Shield, Users, CheckCircle, XCircle, Crown, KeyRound, Settings, ClipboardList, FileText, MapPin, Mail, Phone, Send, MessageSquare } from "lucide-react";
 
 interface Project {
   id: number;
@@ -119,6 +119,20 @@ interface GeneralApplicationItem {
   createdAt: string;
 }
 
+interface ContactMessageItem {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+const CONTACT_MESSAGE_STATUSES = ["New", "Read", "Replied", "Archived"];
+
 const JOB_DEPARTMENTS = [
   "Engineering",
   "Operations",
@@ -157,7 +171,7 @@ export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers" | "jobs" | "generalApps">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "clientProjects" | "partners" | "articles" | "portalContent" | "portalUsers" | "jobs" | "generalApps" | "messages">("projects");
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -212,6 +226,8 @@ export default function AdminDashboard() {
   const [viewingApplication, setViewingApplication] = useState<ApplicationItem | null>(null);
   const [generalApplicationsList, setGeneralApplicationsList] = useState<GeneralApplicationItem[]>([]);
   const [viewingGeneralApp, setViewingGeneralApp] = useState<GeneralApplicationItem | null>(null);
+  const [contactMessages, setContactMessages] = useState<ContactMessageItem[]>([]);
+  const [viewingMessage, setViewingMessage] = useState<ContactMessageItem | null>(null);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ current: "", new: "", confirm: "" });
   const [passwordError, setPasswordError] = useState("");
@@ -233,6 +249,7 @@ export default function AdminDashboard() {
       loadPortalContent();
       loadJobs();
       loadGeneralApplications();
+      loadContactMessages();
     }
   }, [authenticated]);
 
@@ -646,6 +663,25 @@ export default function AdminDashboard() {
     try { const data = await api.getGeneralApplications(); setGeneralApplicationsList(data); } catch {}
   };
 
+  const loadContactMessages = async () => {
+    try { const data = await api.getContactMessages(); setContactMessages(data); } catch {}
+  };
+
+  const handleUpdateMessageStatus = async (id: number, status: string) => {
+    await api.updateContactMessage(id, { status });
+    await loadContactMessages();
+    if (viewingMessage && viewingMessage.id === id) {
+      setViewingMessage({ ...viewingMessage, status });
+    }
+  };
+
+  const handleDeleteMessage = async (id: number) => {
+    if (!confirm("Delete this message?")) return;
+    await api.deleteContactMessage(id);
+    setViewingMessage(null);
+    await loadContactMessages();
+  };
+
   const loadApplications = async (jobId?: number) => {
     try {
       const data = jobId ? await api.getJobApplications(jobId) : await api.getApplications();
@@ -946,6 +982,15 @@ export default function AdminDashboard() {
             <Send className="w-5 h-5" /> General Apps
             {generalApplicationsList.filter(a => a.status === "New").length > 0 && (
               <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{generalApplicationsList.filter(a => a.status === "New").length}</span>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("messages")}
+            className={`pb-3 px-2 font-bold text-sm flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === "messages" ? "border-primary text-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+          >
+            <MessageSquare className="w-5 h-5" /> Messages
+            {contactMessages.filter(m => m.status === "New").length > 0 && (
+              <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{contactMessages.filter(m => m.status === "New").length}</span>
             )}
           </button>
         </div>
@@ -2206,6 +2251,107 @@ export default function AdminDashboard() {
               </button>
               <button onClick={() => handleDeleteGeneralApp(viewingGeneralApp.id)} className="px-6 py-2 bg-red-50 text-red-600 font-bold text-sm hover:bg-red-100 transition-colors">
                 Delete Application
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "messages" && !viewingMessage && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-900">Contact Messages ({contactMessages.length})</h2>
+            </div>
+            {contactMessages.length === 0 ? (
+              <div className="text-center py-16 text-gray-500">
+                <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                <p className="text-lg font-semibold">No messages yet</p>
+                <p className="text-sm mt-1">Messages from the contact form will appear here.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {contactMessages.map((msg) => (
+                  <div key={msg.id} className={`border p-4 hover:shadow-md transition-shadow cursor-pointer ${msg.status === "New" ? "border-l-4 border-l-primary bg-green-50/30" : "border-gray-200"}`} onClick={() => { const updated = msg.status === "New" ? { ...msg, status: "Read" } : msg; setViewingMessage(updated); if (msg.status === "New") handleUpdateMessageStatus(msg.id, "Read"); }}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3 mb-1">
+                          <h3 className="font-bold text-gray-900">{msg.name}</h3>
+                          <span className={`text-xs px-2 py-0.5 font-semibold rounded-full ${msg.status === "New" ? "bg-green-100 text-green-800" : msg.status === "Read" ? "bg-blue-100 text-blue-800" : msg.status === "Replied" ? "bg-purple-100 text-purple-800" : "bg-gray-100 text-gray-600"}`}>{msg.status}</span>
+                        </div>
+                        <p className="text-sm text-gray-500 mb-1">{msg.email}{msg.company ? ` · ${msg.company}` : ""}</p>
+                        <p className="text-sm font-medium text-primary mb-1">{msg.subject}</p>
+                        <p className="text-sm text-gray-600 line-clamp-2">{msg.message}</p>
+                      </div>
+                      <div className="text-right ml-4 shrink-0">
+                        <p className="text-xs text-gray-400">{new Date(msg.createdAt).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-400">{new Date(msg.createdAt).toLocaleTimeString()}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "messages" && viewingMessage && (
+          <div className="max-w-3xl">
+            <button onClick={() => setViewingMessage(null)} className="flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-6 font-semibold text-sm">
+              <ArrowLeft className="w-4 h-4" /> Back to Messages
+            </button>
+
+            <div className="bg-white border border-gray-200 p-6 mb-6">
+              <div className="flex items-start justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">{viewingMessage.subject}</h2>
+                  <p className="text-sm text-gray-500">Received {new Date(viewingMessage.createdAt).toLocaleDateString()} at {new Date(viewingMessage.createdAt).toLocaleTimeString()}</p>
+                </div>
+                <select
+                  value={viewingMessage.status}
+                  onChange={(e) => handleUpdateMessageStatus(viewingMessage.id, e.target.value)}
+                  className="border border-gray-300 px-3 py-1.5 text-sm font-semibold focus:outline-none focus:border-primary"
+                >
+                  {CONTACT_MESSAGE_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 mb-6 bg-gray-50 p-4 border border-gray-100">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Name</label>
+                  <p className="text-sm font-medium text-gray-900">{viewingMessage.name}</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Email</label>
+                  <a href={`mailto:${viewingMessage.email}`} className="text-sm font-medium text-primary hover:underline">{viewingMessage.email}</a>
+                </div>
+                {viewingMessage.phone && (
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Phone</label>
+                    <p className="text-sm font-medium text-gray-900">{viewingMessage.phone}</p>
+                  </div>
+                )}
+                {viewingMessage.company && (
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Company</label>
+                    <p className="text-sm font-medium text-gray-900">{viewingMessage.company}</p>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Message</label>
+                <div className="bg-gray-50 border border-gray-200 p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{viewingMessage.message}</div>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <a href={`mailto:${viewingMessage.email}?subject=Re: ${viewingMessage.subject}`} className="px-6 py-2 bg-primary text-white font-bold text-sm hover:bg-accent transition-colors inline-flex items-center gap-2">
+                <Mail className="w-4 h-4" /> Reply via Email
+              </a>
+              <button onClick={() => setViewingMessage(null)} className="px-6 py-2 border border-gray-300 text-gray-600 font-bold text-sm hover:bg-gray-50 transition-colors">
+                Back to List
+              </button>
+              <button onClick={() => handleDeleteMessage(viewingMessage.id)} className="px-6 py-2 bg-red-50 text-red-600 font-bold text-sm hover:bg-red-100 transition-colors">
+                Delete
               </button>
             </div>
           </div>

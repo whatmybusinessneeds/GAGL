@@ -44,7 +44,7 @@ export function Navbar() {
                   e.currentTarget.style.display = 'none';
                 }}
               />
-              <div className="flex flex-col">
+              <div className="flex flex-col items-center">
                 <span className="font-display font-extrabold text-2xl tracking-tight text-primary leading-none">
                   CAGL GLOBAL
                 </span>

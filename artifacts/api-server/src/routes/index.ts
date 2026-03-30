@@ -8,6 +8,7 @@ import clientProjectsRouter from "./clientProjects";
 import portalRouter from "./portal";
 import adminRouter from "./admin";
 import jobsRouter from "./jobs";
+import contactRouter from "./contact";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(clientProjectsRouter);
 router.use(portalRouter);
 router.use(adminRouter);
 router.use(jobsRouter);
+router.use(contactRouter);
 
 export default router;

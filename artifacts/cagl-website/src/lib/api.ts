@@ -67,6 +67,11 @@ export const api = {
   updateApplication: (id: number, data: any) => fetchApi(`/applications/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteApplication: (id: number) => fetchApi(`/applications/${id}`, { method: "DELETE" }),
 
+  getContactMessages: () => fetchApi("/contact-messages"),
+  createContactMessage: (data: any) => fetchApi("/contact-messages", { method: "POST", body: JSON.stringify(data) }),
+  updateContactMessage: (id: number, data: any) => fetchApi(`/contact-messages/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteContactMessage: (id: number) => fetchApi(`/contact-messages/${id}`, { method: "DELETE" }),
+
   getGeneralApplications: () => fetchApi("/general-applications"),
   createGeneralApplication: (data: any) => fetchApi("/general-applications", { method: "POST", body: JSON.stringify(data) }),
   updateGeneralApplication: (id: number, data: any) => fetchApi(`/general-applications/${id}`, { method: "PUT", body: JSON.stringify(data) }),
